@@ -273,12 +273,32 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   browser.runtime.onMessage.addListener(async message => {
     if (message?.type === 'getContextImageProtection') {
-      return { protected: contextMenuImage?.isConnected && isProtectedImage(contextMenuImage) };
+      return {
+        protected: contextMenuImage?.isConnected
+          ? isProtectedImage(contextMenuImage)
+          : null
+      };
     }
 
     if (message?.type === 'toggleContextImageProtection') {
       if (contextMenuImage?.isConnected) {
         individualProtection.set(contextMenuImage, !isProtectedImage(contextMenuImage));
+      }
+      return { ready: true };
+    }
+
+    if (message?.type === 'restoreContextImageNativeSize') {
+      const img = contextMenuImage;
+      if (img?.isConnected) {
+        if (!(img.complete && img.naturalWidth > 0)) {
+          const loaded = await waitForImageLoad(img);
+          if (!loaded || !img.isConnected) return { ready: true };
+        }
+
+        lockedMutations.add(img);
+        applyFixedSize(img, img.naturalWidth, img.naturalHeight);
+        managedImages.add(img);
+        queueMicrotask(() => lockedMutations.delete(img));
       }
       return { ready: true };
     }

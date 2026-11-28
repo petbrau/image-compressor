@@ -12,5 +12,6 @@
   "protectionHeading": { "message": "Protezione" },
   "protectOriginalImagesLabel": { "message": "Proteggi le immagini del messaggio originale" },
   "protectOriginalImagesDescription": { "message": "Impedisce modifiche a dimensioni e risoluzione delle immagini già presenti nelle risposte e nei messaggi inoltrati." },
-  "compressionProtection": { "message": "Protezione dalla compressione" }
+  "compressionProtection": { "message": "Protezione dalla compressione" },
+  "restoreNativeSize": { "message": "Ripristina dimensioni originali" }
 }

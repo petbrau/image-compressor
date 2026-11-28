@@ -1,17 +1,46 @@
 const COMPOSE_SCRIPT_ID = 'image-compressor-compose-v1';
 const COMPOSE_FILES = ['scripts/composeContentScript.js'];
 const MAX_ATTACHMENT_PIXELS = 40000000;
-const PROTECTION_MENU_ID = 'image-compressor-protection';
+const PROTECTION_MENU_ID = 'image-compressor-protection-v2';
+const UNPROTECTED_MENU_ID = 'image-compressor-unprotected-v2';
+const NATIVE_SIZE_MENU_ID = 'image-compressor-native-size-v2';
 
-browser.menus.create({
-  id: PROTECTION_MENU_ID,
-  title: browser.i18n.getMessage('compressionProtection'),
-  type: 'checkbox',
-  checked: false,
-  contexts: ['image']
-});
+const contextMenusReady = (async () => {
+  for (const id of [
+    'image-compressor-protection',
+    'image-compressor-unprotected',
+    'image-compressor-native-size'
+  ]) {
+    try {
+      await browser.menus.remove(id);
+    } catch {
+      // The old item may not exist on a fresh install.
+    }
+  }
+
+  await browser.menus.create({
+    id: PROTECTION_MENU_ID,
+    title: browser.i18n.getMessage('compressionProtection'),
+    type: 'checkbox',
+    checked: true,
+    contexts: ['image']
+  });
+
+  await browser.menus.create({
+    id: UNPROTECTED_MENU_ID,
+    title: `\u00a0\u00a0${browser.i18n.getMessage('compressionProtection')}`,
+    contexts: ['image']
+  });
+
+  await browser.menus.create({
+    id: NATIVE_SIZE_MENU_ID,
+    title: `\u00a0\u00a0${browser.i18n.getMessage('restoreNativeSize')}`,
+    contexts: ['image']
+  });
+})();
 
 browser.menus.onShown.addListener(async (info, tab) => {
+  await contextMenusReady;
   if (!Number.isInteger(tab?.id)) return;
 
   const composeTabs = await browser.tabs.query({
@@ -21,6 +50,8 @@ browser.menus.onShown.addListener(async (info, tab) => {
   const isComposeTab = composeTabs.some(composeTab => composeTab.id === tab.id);
   if (!isComposeTab) {
     await browser.menus.update(PROTECTION_MENU_ID, { visible: false });
+    await browser.menus.update(UNPROTECTED_MENU_ID, { visible: false });
+    await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: false });
     await browser.menus.refresh();
     return;
   }
@@ -29,21 +60,35 @@ browser.menus.onShown.addListener(async (info, tab) => {
     const state = await browser.tabs.sendMessage(tab.id, {
       type: 'getContextImageProtection'
     });
-    await browser.menus.update(PROTECTION_MENU_ID, {
-      visible: true,
-      checked: state?.protected === true
-    });
+    const isProtected = state?.protected === true;
+    const isUnprotected = state?.protected === false;
+    await browser.menus.update(PROTECTION_MENU_ID, { visible: isProtected, checked: isProtected });
+    await browser.menus.update(UNPROTECTED_MENU_ID, { visible: isUnprotected });
+    await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: isUnprotected });
     await browser.menus.refresh();
   } catch {
-    await browser.menus.update(PROTECTION_MENU_ID, { checked: false });
+    await browser.menus.update(PROTECTION_MENU_ID, { visible: false });
+    await browser.menus.update(UNPROTECTED_MENU_ID, { visible: false });
+    await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: false });
+    await browser.menus.refresh();
   }
 });
 
 browser.menus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== PROTECTION_MENU_ID || !Number.isInteger(tab?.id)) return;
+  await contextMenusReady;
+  if (!Number.isInteger(tab?.id)) return;
+
+  const messageType = info.menuItemId === PROTECTION_MENU_ID
+    ? 'toggleContextImageProtection'
+    : info.menuItemId === UNPROTECTED_MENU_ID
+      ? 'toggleContextImageProtection'
+    : info.menuItemId === NATIVE_SIZE_MENU_ID
+      ? 'restoreContextImageNativeSize'
+      : null;
+  if (!messageType) return;
 
   try {
-    await browser.tabs.sendMessage(tab.id, { type: 'toggleContextImageProtection' });
+    await browser.tabs.sendMessage(tab.id, { type: messageType });
   } catch (error) {
     console.warn('Image protection could not be changed:', error);
   }
