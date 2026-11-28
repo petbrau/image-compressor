@@ -6,17 +6,7 @@ const UNPROTECTED_MENU_ID = 'image-compressor-unprotected-v2';
 const NATIVE_SIZE_MENU_ID = 'image-compressor-native-size-v2';
 
 const contextMenusReady = (async () => {
-  for (const id of [
-    'image-compressor-protection',
-    'image-compressor-unprotected',
-    'image-compressor-native-size'
-  ]) {
-    try {
-      await browser.menus.remove(id);
-    } catch {
-      // The old item may not exist on a fresh install.
-    }
-  }
+  await browser.menus.removeAll();
 
   await browser.menus.create({
     id: PROTECTION_MENU_ID,
