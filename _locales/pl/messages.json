@@ -1,0 +1,18 @@
+{
+  "extensionName": { "message": "Image Compressor" },
+  "extensionDescription": { "message": "Kompresuje wstawione obrazy przed wysłaniem." },
+  "settingsTitle": { "message": "Ustawienia" },
+  "compressionHeading": { "message": "Kompresja" },
+  "qualityLabel": { "message": "Jakość kompresji JPEG" },
+  "qualityDescription": { "message": "Określa rozdzielczość obrazu przed wysłaniem, w zakresie od rozmiaru wyświetlanego do rozdzielczości oryginalnej." },
+  "compressImageAttachmentsLabel": { "message": "Kompresuj załączniki graficzne" },
+  "compressImageAttachmentsDescription": { "message": "Ponownie koduje załączniki JPEG i PNG przed wysłaniem. Plik jest zastępowany tylko wtedy, gdy jest mniejszy; wymiary pozostają bez zmian, ale metadane, takie jak EXIF, są usuwane." },
+  "loadError": { "message": "Nie można załadować ustawienia." },
+  "iconAlt": { "message": "Ikona Image Compressor" },
+  "protectionHeading": { "message": "Ochrona" },
+  "protectOriginalImagesLabel": { "message": "Chroń obrazy oryginalnej wiadomości" },
+  "protectOriginalImagesDescription": { "message": "Zapobiega zmianom rozmiaru i rozdzielczości obrazów znajdujących się już w odpowiedziach i przekazywanych wiadomościach." },
+  "compressionProtection": { "message": "Ochrona przed kompresją" },
+  "restoreNativeSize": { "message": "Przywróć oryginalny rozmiar" },
+  "fitImageToWindow": { "message": "Dopasuj rozmiar obrazu" }
+}
