@@ -254,8 +254,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
       img.setAttribute('width', String(displayWidth));
       img.setAttribute('height', String(displayHeight));
-      img.style.setProperty('width', `${displayWidth}px`, 'important');
-      img.style.setProperty('height', `${displayHeight}px`, 'important');
+      img.style.removeProperty('width');
+      img.style.removeProperty('height');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
     } catch (error) {
