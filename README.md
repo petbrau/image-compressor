@@ -13,8 +13,12 @@ After you insert an image, the add-on performs a one-time resize to fit approxim
 - Offers configurable recomputation from 30% through 100%.
 - Optionally recompresses JPEG and PNG attachments before sending.
 - Protects images in signatures, quoted replies, and forwarded message content.
-- Includes image context-menu actions to toggle compression protection and restore native size.
+- Includes image context-menu actions to toggle compression protection, restore native size, and fit an image to the editor.
 - Uses Thunderbird Manifest V3 and works with Thunderbird 128 or newer.
+
+## Languages
+
+The add-on is available in English, German, Spanish, French, Italian, Japanese, and Polish.
 
 ## Settings
 
@@ -29,7 +33,7 @@ The default is 60%. The setting controls how strongly a reduced image moves towa
 - `30%` through `49%` recompute at the displayed size and use a lower JPEG encoding quality.
 - `100%` disables recomputation and preserves the original image data.
 
-At 60% and above, the maximum JPEG encoding quality is 95%.
+At 50% and above, JPEG encoding quality is 95%.
 
 The formula for values from 50% through 99% is:
 
@@ -43,6 +47,7 @@ The displayed dimensions of the image remain unchanged. This setting does not au
 
 When **Compress image attachments** is enabled, JPEG and PNG file attachments are re-encoded at their original pixel dimensions before sending:
 
+- At 100% quality, attachment recompression is disabled.
 - The attachment is replaced only when the re-encoded file is smaller.
 - Pixel dimensions do not change.
 - Metadata such as EXIF is removed.
@@ -60,9 +65,11 @@ This setting is enabled by default. It prevents changes to images that were alre
 
 Right-click an image in a compose window to access:
 
-- **Compression protection** — protect or unprotect the selected image.
-- **Restore native size** — remove the add-on's fixed display size and restore the image's original pixel dimensions.
-- **Fit image to window** — resize an oversized, unprotected image to 95% of the compose editor width.
+- **Compression protection** — protect or unprotect the selected image. Protected images are skipped during recomputation, and changes to their saved display dimensions are restored.
+- **Restore native size** — set the display dimensions to the image's original pixel dimensions. Available for unprotected images when either displayed dimension differs from the original by at least one pixel.
+- **Fit image to window** — resize an oversized, unprotected image to fit within 95% of the compose editor width.
+
+The two size actions remain visible but are disabled when they do not apply.
 
 ## Installation
 
@@ -74,9 +81,11 @@ For permanent installation:
 
 For temporary development installation:
 
-1. Open `about:debugging` in Thunderbird.
-2. Open **This Firefox** or the Thunderbird debugging view.
-3. Load `distribution/temporary/manifest.json` as a temporary add-on.
+1. Open **Add-ons and Themes** in Thunderbird and select **Extensions**.
+2. Select **Debug Add-ons** from the gear menu.
+3. Click **Load Temporary Add-on** and select `distribution/temporary/manifest.json`.
+
+The temporary add-on remains installed until Thunderbird is closed.
 
 ## Building
 
