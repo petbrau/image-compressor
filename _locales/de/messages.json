@@ -5,6 +5,8 @@
   "compressionHeading": { "message": "Komprimierung" },
   "qualityLabel": { "message": "JPEG-Kompressionsqualität" },
   "qualityDescription": { "message": "Steuert vor dem Senden die Auflösung zwischen angezeigter Wunschgröße und Originalgröße." },
+  "compressImageAttachmentsLabel": { "message": "Bildanhänge komprimieren" },
+  "compressImageAttachmentsDescription": { "message": "JPEG- und PNG-Bildanhänge vor dem Senden neu kodieren. Eine Datei wird nur ersetzt, wenn sie dadurch kleiner wird; Bildmaße bleiben erhalten, Metadaten wie EXIF entfallen." },
   "loadError": { "message": "Die Einstellung konnte nicht geladen werden." },
   "iconAlt": { "message": "Image Compressor-Symbol" },
   "protectionHeading": { "message": "Schutz" },

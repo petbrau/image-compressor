@@ -5,6 +5,8 @@
   "compressionHeading": { "message": "Compressione" },
   "qualityLabel": { "message": "Qualità di compressione JPEG" },
   "qualityDescription": { "message": "Controlla il ricalcolo dell’immagine dalla dimensione visualizzata alla risoluzione originale prima dell’invio." },
+  "compressImageAttachmentsLabel": { "message": "Comprimi le immagini allegate" },
+  "compressImageAttachmentsDescription": { "message": "Ricodifica gli allegati JPEG e PNG prima dell’invio. Sostituisce un file solo se più piccolo; mantiene le dimensioni ma rimuove metadati come EXIF." },
   "loadError": { "message": "Impossibile caricare l’impostazione." },
   "iconAlt": { "message": "Icona di Image Compressor" },
   "protectionHeading": { "message": "Protezione" },

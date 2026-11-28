@@ -5,6 +5,8 @@
   "compressionHeading": { "message": "Compression" },
   "qualityLabel": { "message": "JPEG compression quality" },
   "qualityDescription": { "message": "Controls image recomputation from the displayed size toward the original resolution before sending." },
+  "compressImageAttachmentsLabel": { "message": "Compress image attachments" },
+  "compressImageAttachmentsDescription": { "message": "Re-encode JPEG and PNG image attachments before sending. Replace a file only when smaller; dimensions stay the same, but metadata such as EXIF is removed." },
   "loadError": { "message": "Could not load the setting." },
   "iconAlt": { "message": "Image Compressor icon" },
   "protectionHeading": { "message": "Protection" },

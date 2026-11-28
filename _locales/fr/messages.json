@@ -5,6 +5,8 @@
   "compressionHeading": { "message": "Compression" },
   "qualityLabel": { "message": "Qualité de compression JPEG" },
   "qualityDescription": { "message": "Contrôle le recalcul de l’image, de la taille affichée jusqu’à la résolution originale, avant l’envoi." },
+  "compressImageAttachmentsLabel": { "message": "Compresser les images jointes" },
+  "compressImageAttachmentsDescription": { "message": "Réencode les pièces jointes JPEG et PNG avant l’envoi. Un fichier n’est remplacé que si le résultat est plus petit ; les dimensions sont conservées, mais les métadonnées comme EXIF sont supprimées." },
   "loadError": { "message": "Impossible de charger le paramètre." },
   "iconAlt": { "message": "Icône d’Image Compressor" },
   "protectionHeading": { "message": "Protection" },

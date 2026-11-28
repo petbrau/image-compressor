@@ -1,5 +1,67 @@
 const COMPOSE_SCRIPT_ID = 'image-compressor-compose-v1';
 const COMPOSE_FILES = ['scripts/composeContentScript.js'];
+const MAX_ATTACHMENT_PIXELS = 40000000;
+
+function getImageMimeType(file, name) {
+  const fileType = file.type.toLowerCase();
+  if (fileType === 'image/jpeg' || fileType === 'image/png') return fileType;
+
+  const extension = name.toLowerCase().match(/\.(jpe?g|png)$/)?.[1];
+  if (extension === 'jpg' || extension === 'jpeg') return 'image/jpeg';
+  if (extension === 'png') return 'image/png';
+  return null;
+}
+
+async function compressImageAttachment(tabId, attachment, quality) {
+  if (quality >= 1) return;
+
+  let bitmap;
+  let name = attachment.name || 'attachment';
+  try {
+    const file = await browser.compose.getAttachmentFile(attachment.id);
+    name = attachment.name || file.name;
+    const mimeType = getImageMimeType(file, name);
+    if (!mimeType) return;
+
+    bitmap = await createImageBitmap(file);
+    if (bitmap.width * bitmap.height > MAX_ATTACHMENT_PIXELS) return;
+
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext('2d');
+    if (!context) return;
+
+    context.drawImage(bitmap, 0, 0);
+    const blob = await canvas.convertToBlob({
+      type: mimeType,
+      ...(mimeType === 'image/jpeg' ? { quality: Math.min(0.95, quality) } : {})
+    });
+    if (blob.size >= file.size) return;
+
+    const compressedFile = new File([blob], name, {
+      type: mimeType,
+      lastModified: file.lastModified
+    });
+    await browser.compose.updateAttachment(tabId, attachment.id, {
+      file: compressedFile,
+      name
+    });
+  } catch (error) {
+    console.warn(`Image attachment could not be compressed: ${name}`, error);
+  } finally {
+    bitmap?.close();
+  }
+}
+
+async function compressImageAttachments(tabId, quality) {
+  try {
+    const attachments = await browser.compose.listAttachments(tabId);
+    for (const attachment of attachments) {
+      await compressImageAttachment(tabId, attachment, quality);
+    }
+  } catch (error) {
+    console.warn('Image attachments could not be processed:', error);
+  }
+}
 
 async function registerComposeScript() {
   try {
@@ -37,7 +99,7 @@ async function sendPrepareSend(tab) {
     await registrationPromise;
 
     await injectComposeTab(tab.id);
-    const settings = await browser.storage.local.get(['quality']);
+    const settings = await browser.storage.local.get(['quality', 'compressImageAttachments']);
     const quality = typeof settings.quality === 'number'
       ? Math.min(1, Math.max(0.3, settings.quality))
       : 0.60;
@@ -46,6 +108,9 @@ async function sendPrepareSend(tab) {
       type: 'prepareSend',
       quality
     });
+    if (settings.compressImageAttachments === true) {
+      await compressImageAttachments(tab.id, quality);
+    }
     
     const details = await browser.compose.getComposeDetails(tab.id);
     if (details?.isPlainText === false && typeof details.body === 'string') {
@@ -64,12 +129,15 @@ async function sendPrepareSend(tab) {
         target: { tabId: tab.id },
         files: COMPOSE_FILES
       });
-      const settings = await browser.storage.local.get(['quality']);
+      const settings = await browser.storage.local.get(['quality', 'compressImageAttachments']);
       const quality = typeof settings.quality === 'number'
         ? Math.min(1, Math.max(0.3, settings.quality))
         : 0.60;
 
       await browser.tabs.sendMessage(tab.id, { type: 'prepareSend', quality });
+      if (settings.compressImageAttachments === true) {
+        await compressImageAttachments(tab.id, quality);
+      }
 
       const details = await browser.compose.getComposeDetails(tab.id);
       if (details?.isPlainText === false && typeof details.body === 'string') {

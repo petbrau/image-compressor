@@ -5,6 +5,8 @@
   "compressionHeading": { "message": "圧縮" },
   "qualityLabel": { "message": "JPEG 圧縮品質" },
   "qualityDescription": { "message": "送信前に、表示サイズから元の解像度までの画像再計算を制御します。" },
+  "compressImageAttachmentsLabel": { "message": "添付画像を圧縮" },
+  "compressImageAttachmentsDescription": { "message": "送信前に JPEG と PNG の添付画像を再エンコードします。結果が小さい場合のみ置き換えます。寸法は維持しますが、EXIF などのメタデータは削除されます。" },
   "loadError": { "message": "設定を読み込めませんでした。" },
   "iconAlt": { "message": "Image Compressor アイコン" },
   "protectionHeading": { "message": "保護" },

@@ -148,6 +148,16 @@
           <input id="quality" type="range" min="0.3" max="1" step="0.01" value="0.60">
           <output id="qVal" for="quality">60%</output>
         </div>
+
+        <div style="margin-top: 24px;">
+          <label class="setting-label" for="compressImageAttachments">
+            <input id="compressImageAttachments" type="checkbox">
+            <span data-i18n="compressImageAttachmentsLabel">Compress image attachments</span>
+          </label>
+          <p class="setting-description" data-i18n="compressImageAttachmentsDescription">
+            Re-encode JPEG and PNG image attachments before sending. Replace a file only when smaller; dimensions stay the same, but metadata such as EXIF is removed.
+          </p>
+        </div>
       </div>
     </section>
 

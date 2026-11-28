@@ -15,13 +15,16 @@ This add-on uses Thunderbird's Manifest V3 implementation.
 - preservation of manual image-size changes
 - recomputation of reduced JPEG and PNG images immediately before sending
 - configurable JPEG compression quality
+- optional recompression of JPEG and PNG image attachments before sending
 - protection for images in signatures, quoted replies, and forwarded messages
-- attachments are not modified
+- attachments are not modified unless image attachment compression is enabled
 
 
 ## Settings
 
 The add-on settings allow the image quality to be adjusted. The default is 60%. From 50% through 99%, the recomputation size is calculated as: desired display size + (original size - desired display size) × (((percentage - 50) × 99/50) / 100). This gives a factor of 0 at 50% and 0.9702 at 99%. The image itself retains its desired display size. Setting 100% preserves the original image data without recomputation.
+
+When image attachment compression is enabled, JPEG and PNG attachments are re-encoded at their original pixel dimensions. An attachment is replaced only if the result is smaller. Re-encoding removes metadata such as EXIF; other attachment formats are left unchanged.
 
 
 ## Building

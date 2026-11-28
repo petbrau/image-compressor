@@ -1,5 +1,6 @@
 const qInput = document.querySelector('#quality');
 const qSpan = document.querySelector('#qVal');
+const compressImageAttachmentsInput = document.querySelector('#compressImageAttachments');
 const protectInput = document.querySelector('#protectOriginalImages');
 
 function translatePage() {
@@ -21,6 +22,19 @@ function translatePage() {
 }
 
 translatePage();
+
+if (compressImageAttachmentsInput) {
+  compressImageAttachmentsInput.addEventListener('change', () => {
+    browser.storage.local.set({ compressImageAttachments: compressImageAttachmentsInput.checked });
+  });
+
+  browser.storage.local.get(['compressImageAttachments']).then(data => {
+    compressImageAttachmentsInput.checked = data.compressImageAttachments === true;
+  }).catch(error => {
+    console.warn(browser.i18n.getMessage('loadError'), error);
+    compressImageAttachmentsInput.checked = false;
+  });
+}
 
 if (protectInput) {
   protectInput.addEventListener('change', () => {
