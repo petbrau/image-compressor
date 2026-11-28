@@ -5,8 +5,10 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   const managedImages = new WeakSet();
   const ignoredImages = new WeakSet();
+  const individualProtection = new WeakMap();
   const lockedImageStates = new WeakMap();
   const lockedMutations = new WeakSet();
+  let contextMenuImage = null;
 
   let protectOriginalImages = true;
   let initializationComplete = false;
@@ -34,16 +36,22 @@ if (globalThis.__imageCompressorComposeLoaded) {
   }
 
   function isProtectedImage(img) {
-    if (protectOriginalImages && ignoredImages.has(img)) return true;
-
     let parent = img.parentElement;
     while (parent) {
       if (parent.classList.contains('moz-signature')) return true;
       if (parent.classList.contains('moz-cite-prefix')) return true;
       parent = parent.parentElement;
     }
+
+    if (individualProtection.has(img)) return individualProtection.get(img);
+    if (protectOriginalImages && ignoredImages.has(img)) return true;
     return false;
   }
+
+  document.addEventListener('contextmenu', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    contextMenuImage = target?.closest('img') || null;
+  }, true);
 
   function getEditorWidth() {
     const candidates = [
@@ -130,9 +138,9 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   const observer = new MutationObserver(mutations => {
     mutations.forEach(mutation => {
-      if (protectOriginalImages &&
-          mutation.target instanceof HTMLImageElement &&
-          ignoredImages.has(mutation.target)) {
+        if (mutation.target instanceof HTMLImageElement &&
+          isProtectedImage(mutation.target) &&
+          lockedImageStates.has(mutation.target)) {
         restoreLockedImage(mutation.target);
         return;
       }
@@ -264,6 +272,17 @@ if (globalThis.__imageCompressorComposeLoaded) {
   }
 
   browser.runtime.onMessage.addListener(async message => {
+    if (message?.type === 'getContextImageProtection') {
+      return { protected: contextMenuImage?.isConnected && isProtectedImage(contextMenuImage) };
+    }
+
+    if (message?.type === 'toggleContextImageProtection') {
+      if (contextMenuImage?.isConnected) {
+        individualProtection.set(contextMenuImage, !isProtectedImage(contextMenuImage));
+      }
+      return { ready: true };
+    }
+
     if (!message || message.type !== 'prepareSend') return;
 
     const quality = typeof message.quality === 'number' ? message.quality : 0.60;

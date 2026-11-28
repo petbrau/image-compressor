@@ -1,6 +1,53 @@
 const COMPOSE_SCRIPT_ID = 'image-compressor-compose-v1';
 const COMPOSE_FILES = ['scripts/composeContentScript.js'];
 const MAX_ATTACHMENT_PIXELS = 40000000;
+const PROTECTION_MENU_ID = 'image-compressor-protection';
+
+browser.menus.create({
+  id: PROTECTION_MENU_ID,
+  title: browser.i18n.getMessage('compressionProtection'),
+  type: 'checkbox',
+  checked: false,
+  contexts: ['image']
+});
+
+browser.menus.onShown.addListener(async (info, tab) => {
+  if (!Number.isInteger(tab?.id)) return;
+
+  const composeTabs = await browser.tabs.query({
+    type: 'messageCompose',
+    windowId: tab.windowId
+  });
+  const isComposeTab = composeTabs.some(composeTab => composeTab.id === tab.id);
+  if (!isComposeTab) {
+    await browser.menus.update(PROTECTION_MENU_ID, { visible: false });
+    await browser.menus.refresh();
+    return;
+  }
+
+  try {
+    const state = await browser.tabs.sendMessage(tab.id, {
+      type: 'getContextImageProtection'
+    });
+    await browser.menus.update(PROTECTION_MENU_ID, {
+      visible: true,
+      checked: state?.protected === true
+    });
+    await browser.menus.refresh();
+  } catch {
+    await browser.menus.update(PROTECTION_MENU_ID, { checked: false });
+  }
+});
+
+browser.menus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== PROTECTION_MENU_ID || !Number.isInteger(tab?.id)) return;
+
+  try {
+    await browser.tabs.sendMessage(tab.id, { type: 'toggleContextImageProtection' });
+  } catch (error) {
+    console.warn('Image protection could not be changed:', error);
+  }
+});
 
 function getImageMimeType(file, name) {
   const fileType = file.type.toLowerCase();

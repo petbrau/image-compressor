@@ -24,6 +24,7 @@
   "permissions": [
     "compose",
     "compose.send",
+    "menus",
     "storage",
     "tabs",
     "scripting"

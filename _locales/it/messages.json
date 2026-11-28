@@ -11,5 +11,6 @@
   "iconAlt": { "message": "Icona di Image Compressor" },
   "protectionHeading": { "message": "Protezione" },
   "protectOriginalImagesLabel": { "message": "Proteggi le immagini del messaggio originale" },
-  "protectOriginalImagesDescription": { "message": "Impedisce modifiche a dimensioni e risoluzione delle immagini già presenti nelle risposte e nei messaggi inoltrati." }
+  "protectOriginalImagesDescription": { "message": "Impedisce modifiche a dimensioni e risoluzione delle immagini già presenti nelle risposte e nei messaggi inoltrati." },
+  "compressionProtection": { "message": "Protezione dalla compressione" }
 }

@@ -11,5 +11,6 @@
   "iconAlt": { "message": "Image Compressor アイコン" },
   "protectionHeading": { "message": "保護" },
   "protectOriginalImagesLabel": { "message": "元のメッセージ画像を保護する" },
-  "protectOriginalImagesDescription": { "message": "返信や転送メッセージに既に含まれる画像のサイズと解像度の変更を防ぎます。" }
+  "protectOriginalImagesDescription": { "message": "返信や転送メッセージに既に含まれる画像のサイズと解像度の変更を防ぎます。" },
+  "compressionProtection": { "message": "圧縮保護" }
 }
