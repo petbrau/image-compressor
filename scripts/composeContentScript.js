@@ -14,17 +14,14 @@ if (globalThis.__imageCompressorComposeLoaded) {
   let initializationComplete = false;
   const initializationPromise = browser.storage.local.get('protectOriginalImages').then(data => {
     protectOriginalImages = data.protectOriginalImages !== false;
-    if (protectOriginalImages) {
-      document.querySelectorAll('img').forEach(snapshotLockedImage);
-    }
+    snapshotProtectedImages();
     initializationComplete = true;
   }).catch(() => {
-    document.querySelectorAll('img').forEach(snapshotLockedImage);
+    snapshotProtectedImages();
     initializationComplete = true;
   });
 
   function snapshotLockedImage(img) {
-    ignoredImages.add(img);
     lockedImageStates.set(img, {
       width: img.getAttribute('width'),
       height: img.getAttribute('height'),
@@ -32,6 +29,13 @@ if (globalThis.__imageCompressorComposeLoaded) {
       styleHeight: img.style.height,
       styleMaxWidth: img.style.maxWidth,
       styleMaxHeight: img.style.maxHeight
+    });
+  }
+
+  function snapshotProtectedImages() {
+    document.querySelectorAll('img').forEach(img => {
+      if (protectOriginalImages) ignoredImages.add(img);
+      if (isProtectedImage(img)) snapshotLockedImage(img);
     });
   }
 
@@ -97,7 +101,11 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   function processImage(img) {
     if (!initializationComplete) return;
-    if (!(img instanceof HTMLImageElement) || isProtectedImage(img)) return;
+    if (!(img instanceof HTMLImageElement)) return;
+    if (isProtectedImage(img)) {
+      if (!lockedImageStates.has(img)) snapshotLockedImage(img);
+      return;
+    }
 
     // Apply once: do not resize managed images again.
     if (managedImages.has(img)) return;
@@ -282,7 +290,13 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
     if (message?.type === 'toggleContextImageProtection') {
       if (contextMenuImage?.isConnected) {
-        individualProtection.set(contextMenuImage, !isProtectedImage(contextMenuImage));
+        const shouldProtect = !isProtectedImage(contextMenuImage);
+        individualProtection.set(contextMenuImage, shouldProtect);
+        if (shouldProtect || isProtectedImage(contextMenuImage)) {
+          snapshotLockedImage(contextMenuImage);
+        } else {
+          lockedImageStates.delete(contextMenuImage);
+        }
       }
       return { ready: true };
     }
@@ -317,7 +331,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
     protectOriginalImages = changes.protectOriginalImages.newValue !== false;
     if (protectOriginalImages) {
-      document.querySelectorAll('img').forEach(snapshotLockedImage);
+      snapshotProtectedImages();
     }
   });
 }
