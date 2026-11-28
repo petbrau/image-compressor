@@ -283,10 +283,17 @@ if (globalThis.__imageCompressorComposeLoaded) {
     if (message?.type === 'getContextImageProtection') {
       const img = contextMenuImage?.isConnected ? contextMenuImage : null;
       const isProtected = img ? isProtectedImage(img) : null;
+      const rect = img?.getBoundingClientRect();
       return {
         protected: isProtected,
+        nonNativeSize: Boolean(
+          img?.complete && img.naturalWidth > 0 && rect && (
+            Math.abs(rect.width - img.naturalWidth) >= 1 ||
+            Math.abs(rect.height - img.naturalHeight) >= 1
+          )
+        ),
         oversized: Boolean(
-          img && !isProtected && img.getBoundingClientRect().width > getEditorWidth()
+          img && !isProtected && rect?.width > getEditorWidth()
         )
       };
     }
