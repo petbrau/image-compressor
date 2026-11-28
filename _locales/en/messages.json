@@ -13,5 +13,6 @@
   "protectOriginalImagesLabel": { "message": "Protect original message images" },
   "protectOriginalImagesDescription": { "message": "Prevent changes to the size and resolution of images already present in replies and forwarded messages." },
   "compressionProtection": { "message": "Compression protection" },
-  "restoreNativeSize": { "message": "Restore native size" }
+  "restoreNativeSize": { "message": "Restore native size" },
+  "fitImageToWindow": { "message": "Fit image to window" }
 }

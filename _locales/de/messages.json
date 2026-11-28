@@ -13,5 +13,6 @@
   "protectOriginalImagesLabel": { "message": "Originale Nachrichtenbilder schützen" },
   "protectOriginalImagesDescription": { "message": "Verhindert Änderungen an Größe und Auflösung bereits vorhandener Bilder in Antworten und weitergeleiteten Nachrichten." },
   "compressionProtection": { "message": "Kompressionsschutz" },
-  "restoreNativeSize": { "message": "Originalgröße herstellen" }
+  "restoreNativeSize": { "message": "Originalgröße herstellen" },
+  "fitImageToWindow": { "message": "Bildgröße anpassen" }
 }

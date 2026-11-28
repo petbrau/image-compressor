@@ -62,6 +62,7 @@ Right-click an image in a compose window to access:
 
 - **Compression protection** — protect or unprotect the selected image.
 - **Restore native size** — remove the add-on's fixed display size and restore the image's original pixel dimensions.
+- **Fit image to window** — resize an oversized, unprotected image to 95% of the compose editor width.
 
 ## Installation
 

@@ -281,10 +281,13 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   browser.runtime.onMessage.addListener(async message => {
     if (message?.type === 'getContextImageProtection') {
+      const img = contextMenuImage?.isConnected ? contextMenuImage : null;
+      const isProtected = img ? isProtectedImage(img) : null;
       return {
-        protected: contextMenuImage?.isConnected
-          ? isProtectedImage(contextMenuImage)
-          : null
+        protected: isProtected,
+        oversized: Boolean(
+          img && !isProtected && img.getBoundingClientRect().width > getEditorWidth()
+        )
       };
     }
 
@@ -296,6 +299,21 @@ if (globalThis.__imageCompressorComposeLoaded) {
           snapshotLockedImage(contextMenuImage);
         } else {
           lockedImageStates.delete(contextMenuImage);
+        }
+      }
+      return { ready: true };
+    }
+
+    if (message?.type === 'adjustContextImageSize') {
+      const img = contextMenuImage;
+      if (img?.isConnected && !isProtectedImage(img)) {
+        if (!(img.complete && img.naturalWidth > 0)) {
+          const loaded = await waitForImageLoad(img);
+          if (!loaded || !img.isConnected || isProtectedImage(img)) return { ready: true };
+        }
+
+        if (img.getBoundingClientRect().width > getEditorWidth()) {
+          applyResponsiveSize(img);
         }
       }
       return { ready: true };
