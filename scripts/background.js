@@ -19,19 +19,20 @@ const contextMenusReady = (async () => {
 
   await browser.menus.create({
     id: UNPROTECTED_MENU_ID,
-    title: `\u00a0\u00a0${browser.i18n.getMessage('compressionProtection')}`,
+    title: browser.i18n.getMessage('compressionProtection'),
+    icons: { 16: 'ui/icons/checkbox-empty.svg' },
     contexts: ['image']
   });
 
   await browser.menus.create({
     id: NATIVE_SIZE_MENU_ID,
-    title: `\u00a0\u00a0${browser.i18n.getMessage('restoreNativeSize')}`,
+    title: browser.i18n.getMessage('restoreNativeSize'),
     contexts: ['image']
   });
 
   await browser.menus.create({
     id: ADJUST_SIZE_MENU_ID,
-    title: `\u00a0\u00a0${browser.i18n.getMessage('fitImageToWindow')}`,
+    title: browser.i18n.getMessage('fitImageToWindow'),
     contexts: ['image']
   });
 })();
