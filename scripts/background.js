@@ -71,8 +71,8 @@ browser.menus.onShown.addListener(async (info, tab) => {
         16: isProtected ? 'ui/icons/checkbox-checked.svg' : 'ui/icons/checkbox-empty.svg'
       }
     });
-    await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: shouldRestoreNativeSize });
-    await browser.menus.update(ADJUST_SIZE_MENU_ID, { visible: shouldAdjustSize });
+    await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: true, enabled: shouldRestoreNativeSize });
+    await browser.menus.update(ADJUST_SIZE_MENU_ID, { visible: true, enabled: shouldAdjustSize });
     await browser.menus.refresh();
   } catch {
     await browser.menus.update(MENU_PARENT_ID, { visible: false });
