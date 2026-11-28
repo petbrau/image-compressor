@@ -1,31 +1,81 @@
 # Image Compressor
 
-Automatically resizes newly inserted images to fit the visible width of a Thunderbird compose window. The original resolution remains available while composing, allowing images to be resized freely before sending.
+A Thunderbird add-on that reduces the pixel dimensions of images before a message is sent while keeping the visible size in the compose editor unchanged.
 
-Before sending, only images whose width or height is smaller than the original are recomputed. Images in signatures, quoted replies, forwarded messages, and attachments remain unchanged.
-
-This add-on uses Thunderbird's Manifest V3 implementation.
-
+After you insert an image, the add-on performs a one-time resize to fit approximately 95% of the compose editor width. It does not continuously resize images when the editor window changes. Manual size changes remain in effect; only images whose displayed width or height is smaller than their original resolution are recomputed before sending.
 
 ## Features
 
-- one-time resizing of newly inserted images
-- proportional `width` and `height` values
-- no automatic resizing when the compose window is resized later
-- preservation of manual image-size changes
-- recomputation of reduced JPEG and PNG images immediately before sending
-- configurable JPEG compression quality
-- optional recompression of JPEG and PNG image attachments before sending
-- protection for images in signatures, quoted replies, and forwarded messages
-- attachments are not modified unless image attachment compression is enabled
-
+- Automatically resizes newly inserted JPEG and PNG images once to fit the compose editor.
+- Preserves the original resolution for editing and manual resizing.
+- Recomputes reduced images immediately before sending.
+- Preserves proportional width and height and the configured visible display size.
+- Offers configurable recomputation from 30% through 100%.
+- Optionally recompresses JPEG and PNG attachments before sending.
+- Protects images in signatures, quoted replies, and forwarded message content.
+- Includes image context-menu actions to toggle compression protection and restore native size.
+- Uses Thunderbird Manifest V3 and works with Thunderbird 128 or newer.
 
 ## Settings
 
-The add-on settings allow the image quality to be adjusted. The default is 60%. From 50% through 99%, the recomputation size is calculated as: desired display size + (original size - desired display size) × (((percentage - 50) × 99/50) / 100). This gives a factor of 0 at 50% and 0.9702 at 99%. The image itself retains its desired display size. Setting 100% preserves the original image data without recomputation.
+Open **Add-ons and Themes** and select **Image Compressor → Settings**.
 
-When image attachment compression is enabled, JPEG and PNG attachments are re-encoded at their original pixel dimensions. An attachment is replaced only if the result is smaller. Re-encoding removes metadata such as EXIF; other attachment formats are left unchanged.
+### JPEG recomputation quality
 
+The default is 60%. The setting controls how strongly a reduced image moves toward its original resolution before sending:
+
+- `50%` recomputes to the displayed pixel size.
+- Values above `50%` interpolate toward the original resolution.
+- `30%` through `49%` recompute at the displayed size and use a lower JPEG encoding quality.
+- `100%` disables recomputation and preserves the original image data.
+
+At 60% and above, the maximum JPEG encoding quality is 95%.
+
+The formula for values from 50% through 99% is:
+
+```text
+target size = display size + (original size - display size) × ((quality - 50) / 50) × 0.99
+```
+
+The displayed dimensions of the image remain unchanged. This setting does not automatically change already inserted images until the message is sent.
+
+### Image attachment compression
+
+When **Compress image attachments** is enabled, JPEG and PNG file attachments are re-encoded at their original pixel dimensions before sending:
+
+- The attachment is replaced only when the re-encoded file is smaller.
+- Pixel dimensions do not change.
+- Metadata such as EXIF is removed.
+- GIF, WebP, and other attachment formats are left unchanged.
+- Attachments larger than 40 megapixels are skipped.
+- PNG attachments are re-encoded without changing their dimensions.
+
+Inline images in signatures, quotations, forwarded content, and images covered by protection settings remain unchanged.
+
+### Protect original message images
+
+This setting is enabled by default. It prevents changes to images that were already present when a compose window was initialized, including images in replies and forwarded messages. Signature images and quoted message images are also protected regardless of this setting.
+
+## Context menu
+
+Right-click an image in a compose window to access:
+
+- **Compression protection** — protect or unprotect the selected image.
+- **Restore native size** — remove the add-on's fixed display size and restore the image's original pixel dimensions.
+
+## Installation
+
+For permanent installation:
+
+1. Open **Add-ons and Themes** in Thunderbird.
+2. Select **Install Add-on From File** from the gear menu.
+3. Choose `distribution/image-compressor.xpi`.
+
+For temporary development installation:
+
+1. Open `about:debugging` in Thunderbird.
+2. Open **This Firefox** or the Thunderbird debugging view.
+3. Load `distribution/temporary/manifest.json` as a temporary add-on.
 
 ## Building
 
@@ -42,37 +92,28 @@ Requirements:
    npm ci
    ```
 
-   No external npm dependencies are required, but the committed lockfile ensures a reproducible clean install.
-
 3. Build the add-on:
 
    ```sh
    npm run build
    ```
 
-Every build recreates the `distribution/` directory and generates:
+Every build recreates `distribution/` and generates:
 
-- `image-compressor.xpi` — the installable Thunderbird add-on
-- `image-compressor-source.zip` — the source archive
-- `temporary/` — extracted files for a temporary installation
+- `distribution/image-compressor.xpi` — the installable Thunderbird add-on.
+- `distribution/image-compressor-source.zip` — a source archive for distribution.
+- `distribution/temporary/` — a temporary-installation copy of the add-on.
 
-To install it in Thunderbird:
+The build script requires no third-party npm package dependencies.
 
-1. Open **Add-ons and Themes**.
-2. Select **Install Add-on From File** from the gear menu.
-3. Select `distribution/image-compressor.xpi`.
+## Project structure
 
-For temporary installation, load `distribution/temporary/manifest.json` in Thunderbird's debugging view.
-
-
-## Project Structure
-
-- `scripts/background.js` — compose script registration and pre-send processing
-- `scripts/composeContentScript.js` — image resizing and pixel recomputation
-- `ui/` — settings page, options script, and add-on icons
-- `scripts/build.mjs` — distribution generation
-
+- `scripts/background.js` — menu setup, compose-script registration, pre-send processing, and attachment compression.
+- `scripts/composeContentScript.js` — compose-editor resizing, protection, native-size restoration, and inline-image recomputation.
+- `ui/` — settings page, options logic, and add-on icons.
+- `_locales/` — localized extension strings.
+- `scripts/build.mjs` — distribution and source archive generation.
 
 ## License
 
-See `LICENSE`.
+This project is provided under the usage-only license in `LICENSE`.
