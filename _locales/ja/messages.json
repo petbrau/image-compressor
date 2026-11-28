@@ -1,0 +1,13 @@
+{
+  "extensionName": { "message": "Image Compressor" },
+  "extensionDescription": { "message": "送信前に挿入された画像を圧縮します。" },
+  "settingsTitle": { "message": "設定" },
+  "compressionHeading": { "message": "圧縮" },
+  "qualityLabel": { "message": "JPEG 圧縮品質" },
+  "qualityDescription": { "message": "送信前に、表示サイズから元の解像度までの画像再計算を制御します。" },
+  "loadError": { "message": "設定を読み込めませんでした。" },
+  "iconAlt": { "message": "Image Compressor アイコン" },
+  "protectionHeading": { "message": "保護" },
+  "protectOriginalImagesLabel": { "message": "元のメッセージ画像を保護する" },
+  "protectOriginalImagesDescription": { "message": "返信や転送メッセージに既に含まれる画像のサイズと解像度の変更を防ぎます。" }
+}

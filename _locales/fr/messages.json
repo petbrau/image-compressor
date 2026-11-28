@@ -1,0 +1,13 @@
+{
+  "extensionName": { "message": "Image Compressor" },
+  "extensionDescription": { "message": "Compresse les images insérées avant l’envoi." },
+  "settingsTitle": { "message": "Paramètres" },
+  "compressionHeading": { "message": "Compression" },
+  "qualityLabel": { "message": "Qualité de compression JPEG" },
+  "qualityDescription": { "message": "Contrôle le recalcul de l’image, de la taille affichée jusqu’à la résolution originale, avant l’envoi." },
+  "loadError": { "message": "Impossible de charger le paramètre." },
+  "iconAlt": { "message": "Icône d’Image Compressor" },
+  "protectionHeading": { "message": "Protection" },
+  "protectOriginalImagesLabel": { "message": "Protéger les images du message d’origine" },
+  "protectOriginalImagesDescription": { "message": "Empêche les modifications de taille et de résolution des images déjà présentes dans les réponses et les messages transférés." }
+}

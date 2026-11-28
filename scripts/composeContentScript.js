@@ -1,0 +1,284 @@
+if (globalThis.__imageCompressorComposeLoaded) {
+  // Script has already been injected; do not create a second observer or listener.
+} else {
+  globalThis.__imageCompressorComposeLoaded = true;
+
+  const managedImages = new WeakSet();
+  const ignoredImages = new WeakSet();
+  const lockedImageStates = new WeakMap();
+  const lockedMutations = new WeakSet();
+
+  let protectOriginalImages = true;
+  let initializationComplete = false;
+  const initializationPromise = browser.storage.local.get('protectOriginalImages').then(data => {
+    protectOriginalImages = data.protectOriginalImages !== false;
+    if (protectOriginalImages) {
+      document.querySelectorAll('img').forEach(snapshotLockedImage);
+    }
+    initializationComplete = true;
+  }).catch(() => {
+    document.querySelectorAll('img').forEach(snapshotLockedImage);
+    initializationComplete = true;
+  });
+
+  function snapshotLockedImage(img) {
+    ignoredImages.add(img);
+    lockedImageStates.set(img, {
+      width: img.getAttribute('width'),
+      height: img.getAttribute('height'),
+      styleWidth: img.style.width,
+      styleHeight: img.style.height,
+      styleMaxWidth: img.style.maxWidth,
+      styleMaxHeight: img.style.maxHeight
+    });
+  }
+
+  function isProtectedImage(img) {
+    if (protectOriginalImages && ignoredImages.has(img)) return true;
+
+    let parent = img.parentElement;
+    while (parent) {
+      if (parent.classList.contains('moz-signature')) return true;
+      if (parent.classList.contains('moz-cite-prefix')) return true;
+      parent = parent.parentElement;
+    }
+    return false;
+  }
+
+  function getEditorWidth() {
+    const candidates = [
+      document.querySelector('[contenteditable="true"]'),
+      document.querySelector('[role="textbox"]'),
+      document.querySelector('#compose-editor'),
+      document.querySelector('.compose-editor'),
+      document.querySelector('.moz-editor'),
+      document.body
+    ].filter(Boolean);
+
+    for (const candidate of candidates) {
+      if (candidate.clientWidth > 0) return Math.max(1, Math.round(candidate.clientWidth * 0.95));
+    }
+    return Math.max(1, Math.round(window.innerWidth * 0.95));
+  }
+
+  function applyFixedSize(img, width, height) {
+    img.width = width;
+    img.height = height;
+    img.style.setProperty('width', `${width}px`, 'important');
+    img.style.setProperty('height', `${height}px`, 'important');
+    img.style.setProperty('max-width', 'none', 'important');
+    img.style.setProperty('max-height', 'none', 'important');
+  }
+
+  function applyResponsiveSize(img) {
+    if (!(img instanceof HTMLImageElement) || isProtectedImage(img)) return;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+
+    const originalWidth = img.naturalWidth;
+    const originalHeight = img.naturalHeight;
+    const scale = Math.min(1, getEditorWidth() / originalWidth);
+    const width = Math.max(1, Math.round(originalWidth * scale));
+    const height = Math.max(1, Math.round(originalHeight * scale));
+
+    applyFixedSize(img, width, height);
+    img.dataset.imageCompressorManaged = 'true';
+    img.dataset.imageCompressorOriginalWidth = String(originalWidth);
+    img.dataset.imageCompressorOriginalHeight = String(originalHeight);
+    managedImages.add(img);
+  }
+
+  function processImage(img) {
+    if (!initializationComplete) return;
+    if (!(img instanceof HTMLImageElement) || isProtectedImage(img)) return;
+
+    // Apply once: do not resize managed images again.
+    if (managedImages.has(img)) return;
+
+    if (img.complete && img.naturalWidth > 0) {
+      applyResponsiveSize(img);
+    } else {
+      img.addEventListener('load', () => applyResponsiveSize(img), { once: true });
+    }
+  }
+
+  function processNode(node) {
+    if (node instanceof HTMLImageElement) {
+      processImage(node);
+    } else if (node instanceof Element) {
+      node.querySelectorAll('img').forEach(processImage);
+    }
+  }
+
+  function restoreLockedImage(img) {
+    const state = lockedImageStates.get(img);
+    if (!state || lockedMutations.has(img)) return;
+
+    lockedMutations.add(img);
+
+    if (state.width === null) img.removeAttribute('width');
+    else img.setAttribute('width', state.width);
+    if (state.height === null) img.removeAttribute('height');
+    else img.setAttribute('height', state.height);
+
+    img.style.width = state.styleWidth;
+    img.style.height = state.styleHeight;
+    img.style.maxWidth = state.styleMaxWidth;
+    img.style.maxHeight = state.styleMaxHeight;
+
+    queueMicrotask(() => lockedMutations.delete(img));
+  }
+
+  const observer = new MutationObserver(mutations => {
+    mutations.forEach(mutation => {
+      if (protectOriginalImages &&
+          mutation.target instanceof HTMLImageElement &&
+          ignoredImages.has(mutation.target)) {
+        restoreLockedImage(mutation.target);
+        return;
+      }
+
+      mutation.addedNodes.forEach(processNode);
+    });
+  });
+
+  if (document.body) {
+    initializationPromise.then(() => {
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['width', 'height', 'style'],
+        childList: true,
+        characterData: false,
+        subtree: true
+      });
+    });
+
+    document.addEventListener('focusin', event => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (!target.matches('[contenteditable="true"], [role="textbox"], #compose-editor')) return;
+
+      setTimeout(() => {
+        document.querySelectorAll('img').forEach(processImage);
+      }, 100);
+    });
+  }
+
+  function getSupportedMimeType(img) {
+    for (const source of [img.currentSrc, img.src].filter(Boolean)) {
+      const dataMimeType = source.match(/^data:(image\/(?:png|jpeg));/i)?.[1];
+      if (dataMimeType) return dataMimeType.toLowerCase();
+
+      try {
+        const pathname = new URL(source, document.baseURI).pathname.toLowerCase();
+        if (pathname.endsWith('.png')) return 'image/png';
+        if (/\.(?:jpe?g)$/.test(pathname)) return 'image/jpeg';
+      } catch {
+        continue;
+      }
+    }
+
+    return null;
+  }
+
+  function waitForImageLoad(img, timeoutMs = 5000) {
+    return new Promise(resolve => {
+      let timeoutId;
+      const finish = loaded => {
+        clearTimeout(timeoutId);
+        img.removeEventListener('load', onLoad);
+        img.removeEventListener('error', onError);
+        resolve(loaded && img.naturalWidth > 0);
+      };
+      const onLoad = () => finish(true);
+      const onError = () => finish(false);
+
+      img.addEventListener('load', onLoad, { once: true });
+      img.addEventListener('error', onError, { once: true });
+      timeoutId = setTimeout(() => finish(false), timeoutMs);
+
+      if (img.complete) finish(img.naturalWidth > 0);
+    });
+  }
+
+  async function recomputeImage(img, quality) {
+    if (quality >= 1) return;
+    if (isProtectedImage(img)) return;
+
+    const mimeType = getSupportedMimeType(img);
+    if (!mimeType) return;
+
+    if (!(img.complete && img.naturalWidth > 0)) {
+      const loaded = await waitForImageLoad(img);
+      if (!loaded) return;
+    }
+
+    const originalWidth = img.naturalWidth;
+    const originalHeight = img.naturalHeight;
+    const rect = img.getBoundingClientRect();
+    const attributeWidth = Number.parseFloat(img.getAttribute('width'));
+    const attributeHeight = Number.parseFloat(img.getAttribute('height'));
+    const displayWidth = Math.round(attributeWidth > 0 ? attributeWidth : rect.width);
+    const displayHeight = Math.round(attributeHeight > 0 ? attributeHeight : rect.height);
+
+    if (!originalWidth || !originalHeight || !displayWidth || !displayHeight) return;
+
+    const pixelProgress = quality <= 0.5
+      ? 0
+      : Math.min(1, Math.max(0, (quality - 0.5) * 1.98));
+    const displayScale = Math.min(displayWidth / originalWidth, displayHeight / originalHeight);
+    const pixelScale = quality <= 0.5
+      ? displayScale
+      : displayScale + (1 - displayScale) * pixelProgress;
+    const targetWidth = Math.max(1, Math.round(originalWidth * pixelScale));
+    const targetHeight = Math.max(1, Math.round(originalHeight * pixelScale));
+
+    if (targetWidth >= originalWidth && targetHeight >= originalHeight) return;
+
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+
+      const context = canvas.getContext('2d');
+      if (!context) return;
+
+      context.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+      const jpegQuality = quality < 0.5
+        ? Math.min(0.95, Math.max(0.3, 0.3 + ((quality - 0.3) / 0.19) * 0.65))
+        : 0.95;
+
+      img.src = mimeType === 'image/jpeg'
+        ? canvas.toDataURL(mimeType, jpegQuality)
+        : canvas.toDataURL(mimeType);
+
+      img.setAttribute('width', String(displayWidth));
+      img.setAttribute('height', String(displayHeight));
+      img.style.setProperty('width', `${displayWidth}px`, 'important');
+      img.style.setProperty('height', `${displayHeight}px`, 'important');
+      img.style.setProperty('max-width', 'none', 'important');
+      img.style.setProperty('max-height', 'none', 'important');
+    } catch (error) {
+      console.warn('Image could not be recomputed before sending:', error);
+    }
+  }
+
+  browser.runtime.onMessage.addListener(async message => {
+    if (!message || message.type !== 'prepareSend') return;
+
+    const quality = typeof message.quality === 'number' ? message.quality : 0.60;
+    const images = Array.from(document.images);
+    await Promise.all(images.map(img => recomputeImage(img, quality)));
+
+    return { ready: true };
+  });
+
+  browser.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !changes.protectOriginalImages) return;
+
+    protectOriginalImages = changes.protectOriginalImages.newValue !== false;
+    if (protectOriginalImages) {
+      document.querySelectorAll('img').forEach(snapshotLockedImage);
+    }
+  });
+}
