@@ -34,7 +34,7 @@ browser.storage.local.get(Object.values(presetKeys)).then(data => {
     const saved = data[presetKeys[axis]];
     inputs.forEach((input, index) => {
       const value = saved?.[index];
-      input.value = String(Number.isInteger(value) && value >= 1 && value <= 100000 ? value : presetDefaults[index]);
+      input.value = String(Number.isInteger(value) && value >= 1 && value <= 10000 ? value : presetDefaults[index]);
     });
   }
 }).catch(error => {
@@ -48,7 +48,7 @@ browser.storage.local.get(Object.values(presetKeys)).then(data => {
         const rawValue = input.value.trim();
         const parsedValue = rawValue === '' ? NaN : Number(rawValue);
         const normalizedValue = Number.isFinite(parsedValue)
-          ? Math.min(100000, Math.max(1, Math.round(parsedValue)))
+          ? Math.min(10000, Math.max(1, Math.round(parsedValue)))
           : 1;
 
         input.value = String(normalizedValue);

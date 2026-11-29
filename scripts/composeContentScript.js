@@ -94,6 +94,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const initialHeight = height;
     let ratio = width / height;
     let locked = true;
+    const sliderLimit = 3000;
     const presetDefaults = [200, 400, 600, 800, 1000];
     const presetKeys = { width: 'imageWidthPresets', height: 'imageHeightPresets' };
     const host = document.createElement('div');
@@ -125,10 +126,10 @@ if (globalThis.__imageCompressorComposeLoaded) {
     widthSlider.className = 'width';
     heightSlider.className = 'height';
     const updateSliderRanges = () => {
-      widthSlider.min = String(Math.min(width, Math.max(1, Math.round(window.innerWidth * 0.1))));
-      widthSlider.max = String(Math.max(width, Math.round(window.innerWidth * 1.2)));
-      heightSlider.min = String(Math.min(height, Math.max(1, Math.round(window.innerHeight * 0.1))));
-      heightSlider.max = String(Math.max(height, Math.round(window.innerHeight * 1.2)));
+      widthSlider.min = String(Math.min(width, sliderLimit, Math.max(1, Math.round(window.innerWidth * 0.1))));
+      widthSlider.max = String(sliderLimit);
+      heightSlider.min = String(Math.min(height, sliderLimit, Math.max(1, Math.round(window.innerHeight * 0.1))));
+      heightSlider.max = String(sliderLimit);
       widthSlider.value = String(width);
       heightSlider.value = String(height);
     };
@@ -206,7 +207,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       presetIndexes.forEach(index => {
         const defaultValue = presetDefaults[index];
         const savedValue = values?.[index];
-        const value = Number.isInteger(savedValue) && savedValue >= 1 && savedValue <= 100000
+        const value = Number.isInteger(savedValue) && savedValue >= 1 && savedValue <= 10000
           ? savedValue : defaultValue;
         const button = document.createElement('button');
         button.type = 'button';
