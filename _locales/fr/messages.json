@@ -16,6 +16,7 @@
   "restoreNativeSize": { "message": "Rétablir la taille d’origine" },
   "adjustImageSize": { "message": "Modifier la taille" },
   "sizePresetsHeading": { "message": "Dimensions prédéfinies des images (px)" },
+  "sizePresetsDescription": { "message": "Ces valeurs apparaissent sous forme de boutons de sélection rapide lors du redimensionnement d’une image. La largeur et la hauteur peuvent être définies séparément ; si les proportions sont verrouillées, l’autre dimension s’ajuste automatiquement." },
   "imageWidth": { "message": "Largeur de l’image" },
   "imageHeight": { "message": "Hauteur de l’image" },
   "undoImageSize": { "message": "Rétablir la taille avant modification" },

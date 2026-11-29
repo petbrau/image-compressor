@@ -16,6 +16,7 @@
   "restoreNativeSize": { "message": "Originalgröße herstellen" },
   "adjustImageSize": { "message": "Größe anpassen" },
   "sizePresetsHeading": { "message": "Bildgrößen-Vorgaben (px)" },
+  "sizePresetsDescription": { "message": "Diese Werte erscheinen beim Anpassen eines Bildes als Schnellwahl-Schaltflächen. Breite und Höhe lassen sich getrennt festlegen; bei gesperrtem Seitenverhältnis wird das andere Maß automatisch angepasst." },
   "imageWidth": { "message": "Bildbreite" },
   "imageHeight": { "message": "Bildhöhe" },
   "undoImageSize": { "message": "Größe vor der Anpassung wiederherstellen" },

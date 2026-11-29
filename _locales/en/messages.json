@@ -16,6 +16,7 @@
   "restoreNativeSize": { "message": "Restore native size" },
   "adjustImageSize": { "message": "Adjust size" },
   "sizePresetsHeading": { "message": "Image size presets (px)" },
+  "sizePresetsDescription": { "message": "These values appear as quick-select buttons when resizing an image. Width and height can be set separately; when the aspect ratio is locked, the other dimension adjusts automatically." },
   "imageWidth": { "message": "Image width" },
   "imageHeight": { "message": "Image height" },
   "undoImageSize": { "message": "Restore size before adjustment" },
