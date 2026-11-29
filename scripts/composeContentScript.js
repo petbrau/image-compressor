@@ -201,7 +201,10 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const renderPresets = (axis, values) => {
       const container = axis === 'width' ? widthPresets : heightPresets;
       container.replaceChildren();
-      presetDefaults.forEach((defaultValue, index) => {
+      const presetIndexes = presetDefaults.map((_, index) => index);
+      if (axis === 'height') presetIndexes.reverse();
+      presetIndexes.forEach(index => {
+        const defaultValue = presetDefaults[index];
         const savedValue = values?.[index];
         const value = Number.isInteger(savedValue) && savedValue >= 1 && savedValue <= 100000
           ? savedValue : defaultValue;
