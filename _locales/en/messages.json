@@ -1,6 +1,6 @@
 {
   "extensionName": { "message": "Image Compressor" },
-  "extensionDescription": { "message": "Compresses inserted images before sending." },
+  "extensionDescription": { "message": "Compresses images before sending." },
   "settingsTitle": { "message": "Settings" },
   "compressionHeading": { "message": "Compression" },
   "qualityLabel": { "message": "JPEG compression quality" },

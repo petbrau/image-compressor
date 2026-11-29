@@ -1,6 +1,6 @@
 {
   "extensionName": { "message": "Image Compressor" },
-  "extensionDescription": { "message": "Comprime le immagini inserite prima dell’invio." },
+  "extensionDescription": { "message": "Comprime le immagini prima dell’invio." },
   "settingsTitle": { "message": "Impostazioni" },
   "compressionHeading": { "message": "Compressione" },
   "qualityLabel": { "message": "Qualità di compressione JPEG" },
