@@ -94,7 +94,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     let locked = true;
     const host = document.createElement('div');
     host.contentEditable = 'false';
-    host.style.cssText = 'position:fixed;z-index:2147483647;width:180px;height:180px;pointer-events:none;';
+    host.style.cssText = 'position:fixed;top:0;right:0;z-index:2147483647;width:180px;height:180px;pointer-events:none;';
     const shadow = host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
     style.textContent = `
@@ -112,11 +112,15 @@ if (globalThis.__imageCompressorComposeLoaded) {
     widthSlider.type = heightSlider.type = 'range';
     widthSlider.className = 'width';
     heightSlider.className = 'height';
-    widthSlider.min = heightSlider.min = '1';
-    widthSlider.max = String(Math.max(width * 2, img.naturalWidth * 2, getEditorWidth()));
-    heightSlider.max = String(Math.max(height * 2, img.naturalHeight * 2));
-    widthSlider.value = String(width);
-    heightSlider.value = String(height);
+    const updateSliderRanges = () => {
+      widthSlider.min = String(Math.max(1, Math.round(window.innerWidth * 0.1)));
+      widthSlider.max = String(Math.max(1, Math.round(window.innerWidth * 1.2)));
+      heightSlider.min = String(Math.max(1, Math.round(window.innerHeight * 0.1)));
+      heightSlider.max = String(Math.max(1, Math.round(window.innerHeight * 1.2)));
+      widthSlider.value = String(width);
+      heightSlider.value = String(height);
+    };
+    updateSliderRanges();
     widthSlider.setAttribute('aria-label', browser.i18n.getMessage('imageWidth'));
     heightSlider.setAttribute('aria-label', browser.i18n.getMessage('imageHeight'));
     const lockButton = document.createElement('button');
@@ -145,8 +149,6 @@ if (globalThis.__imageCompressorComposeLoaded) {
         height = Number(heightSlider.value);
         if (locked) width = Math.max(1, Math.round(height * ratio));
       }
-      widthSlider.max = String(Math.max(Number(widthSlider.max), width));
-      heightSlider.max = String(Math.max(Number(heightSlider.max), height));
       widthSlider.value = String(width);
       heightSlider.value = String(height);
       applyFixedSize(img, width, height);
@@ -154,35 +156,28 @@ if (globalThis.__imageCompressorComposeLoaded) {
     };
     widthSlider.addEventListener('input', () => updateSize(true));
     heightSlider.addEventListener('input', () => updateSize(false));
-    widthSlider.addEventListener('change', () => positionControls());
-    heightSlider.addEventListener('change', () => positionControls());
     controls.append(widthSlider, heightSlider, lockButton);
     shadow.append(style, controls);
-    const positionControls = () => {
-      const imageRect = img.getBoundingClientRect();
-      host.style.left = `${Math.max(0, Math.min(window.innerWidth - 180, imageRect.right - 180))}px`;
-      host.style.top = `${Math.max(0, Math.min(window.innerHeight - 180, imageRect.top))}px`;
-    };
     const onOutsidePointer = event => {
       if (!event.composedPath().includes(host)) closeSizeControls();
     };
     const onKeyDown = event => {
       if (event.key === 'Escape') closeSizeControls();
     };
+    const onResize = () => {
+      updateSliderRanges();
+    };
     closeSizeControls = () => {
       host.remove();
       document.removeEventListener('pointerdown', onOutsidePointer, true);
       document.removeEventListener('keydown', onKeyDown, true);
-      window.removeEventListener('resize', positionControls);
-      window.removeEventListener('scroll', positionControls, true);
+      window.removeEventListener('resize', onResize);
       closeSizeControls = () => {};
     };
     document.documentElement.append(host);
-    positionControls();
     document.addEventListener('pointerdown', onOutsidePointer, true);
     document.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('resize', positionControls);
-    window.addEventListener('scroll', positionControls, true);
+    window.addEventListener('resize', onResize);
   }
 
   function applyResponsiveSize(img) {
