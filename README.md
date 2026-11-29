@@ -130,4 +130,4 @@ The build script requires no third-party npm package dependencies.
 
 ## License
 
-This project is provided under the usage-only license in `LICENSE`.
+This project is licensed under the Mozilla Public License 2.0. See [LICENSE](LICENSE) for the full license text.
