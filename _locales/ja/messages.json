@@ -18,5 +18,6 @@
   "sizePresetsHeading": { "message": "画像サイズのプリセット (px)" },
   "imageWidth": { "message": "画像の幅" },
   "imageHeight": { "message": "画像の高さ" },
+  "undoImageSize": { "message": "調整前のサイズに戻す" },
   "lockAspectRatio": { "message": "縦横比を維持" }
 }

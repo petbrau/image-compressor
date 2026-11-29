@@ -18,5 +18,6 @@
   "sizePresetsHeading": { "message": "Dimensioni immagine predefinite (px)" },
   "imageWidth": { "message": "Larghezza immagine" },
   "imageHeight": { "message": "Altezza immagine" },
+  "undoImageSize": { "message": "Ripristina le dimensioni precedenti" },
   "lockAspectRatio": { "message": "Mantieni proporzioni" }
 }

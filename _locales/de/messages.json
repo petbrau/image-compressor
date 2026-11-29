@@ -18,5 +18,6 @@
   "sizePresetsHeading": { "message": "Bildgrößen-Vorgaben (px)" },
   "imageWidth": { "message": "Bildbreite" },
   "imageHeight": { "message": "Bildhöhe" },
+  "undoImageSize": { "message": "Größe vor der Anpassung wiederherstellen" },
   "lockAspectRatio": { "message": "Seitenverhältnis beibehalten" }
 }

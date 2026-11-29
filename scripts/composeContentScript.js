@@ -90,6 +90,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const rect = img.getBoundingClientRect();
     let width = Math.max(1, Math.round(rect.width));
     let height = Math.max(1, Math.round(rect.height));
+    const initialWidth = width;
+    const initialHeight = height;
     let ratio = width / height;
     let locked = true;
     const presetDefaults = [200, 400, 600, 800, 1000];
@@ -107,6 +109,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
       .height { width: 32px; height: 188px; grid-area: 2 / 3 / 4 / 4; writing-mode: vertical-lr; direction: rtl; }
       button { padding: 0; border: 1px solid #777; background: #fff; color: #222; cursor: pointer; pointer-events: auto; }
       .lock { grid-area: 1 / 3; width: 32px; height: 32px; font-size: 18px; }
+      .undo { grid-area: 2 / 2; margin: 0 2px; font-size: 18px; line-height: 1; }
+      .undo:disabled { opacity: 0.5; cursor: default; }
       .presets { display: grid; gap: 2px; pointer-events: auto; }
       .width-presets { grid-area: 2 / 1; grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .height-presets { grid-area: 3 / 2; grid-template-rows: repeat(5, minmax(0, 1fr)); padding: 2px; }
@@ -147,10 +151,30 @@ if (globalThis.__imageCompressorComposeLoaded) {
       updateLock();
     });
     const sizeDisplay = document.createElement('output');
+    const undoButton = document.createElement('button');
+    undoButton.type = 'button';
+    undoButton.className = 'undo';
+    undoButton.textContent = '\u21b6';
+    undoButton.title = browser.i18n.getMessage('undoImageSize');
+    undoButton.setAttribute('aria-label', undoButton.title);
     const updateSizeDisplay = () => {
       sizeDisplay.textContent = `${width} x ${height} px`;
+      undoButton.disabled = width === initialWidth && height === initialHeight;
     };
     updateSizeDisplay();
+    undoButton.addEventListener('click', () => {
+      if (!img.isConnected || isProtectedImage(img)) {
+        closeSizeControls();
+        return;
+      }
+      width = initialWidth;
+      height = initialHeight;
+      ratio = width / height;
+      updateSliderRanges();
+      applyFixedSize(img, width, height);
+      managedImages.add(img);
+      updateSizeDisplay();
+    });
     const updateSize = (changedWidth, presetValue) => {
       if (!img.isConnected || isProtectedImage(img)) {
         closeSizeControls();
@@ -203,7 +227,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       }
     };
     browser.storage.onChanged.addListener(onPresetChange);
-    controls.append(widthSlider, heightSlider, lockButton, sizeDisplay, widthPresets, heightPresets);
+    controls.append(widthSlider, heightSlider, lockButton, undoButton, sizeDisplay, widthPresets, heightPresets);
     shadow.append(style, controls);
     const onOutsidePointer = event => {
       if (!event.composedPath().includes(host)) closeSizeControls();
