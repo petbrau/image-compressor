@@ -14,5 +14,9 @@
   "protectOriginalImagesDescription": { "message": "Prevent changes to the size and resolution of images already present in replies and forwarded messages." },
   "compressionProtection": { "message": "Compression protection" },
   "restoreNativeSize": { "message": "Restore native size" },
-  "fitImageToWindow": { "message": "Fit image to window" }
+  "fitImageToWindow": { "message": "Fit image to window" },
+  "adjustImageSize": { "message": "Adjust size" },
+  "imageWidth": { "message": "Image width" },
+  "imageHeight": { "message": "Image height" },
+  "lockAspectRatio": { "message": "Maintain aspect ratio" }
 }

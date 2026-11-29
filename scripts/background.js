@@ -3,6 +3,7 @@ const COMPOSE_FILES = ['scripts/composeContentScript.js'];
 const MAX_ATTACHMENT_PIXELS = 40000000;
 const MENU_PARENT_ID = 'image-compressor-menu-parent-v1';
 const PROTECTION_MENU_ID = 'image-compressor-protection-v2';
+const SIZE_CONTROLS_MENU_ID = 'image-compressor-size-controls-v1';
 const NATIVE_SIZE_MENU_ID = 'image-compressor-native-size-v2';
 const ADJUST_SIZE_MENU_ID = 'image-compressor-adjust-size-v1';
 
@@ -12,6 +13,13 @@ const contextMenusReady = (async () => {
   await browser.menus.create({
     id: MENU_PARENT_ID,
     title: browser.i18n.getMessage('extensionName'),
+    contexts: ['image']
+  });
+
+  await browser.menus.create({
+    id: SIZE_CONTROLS_MENU_ID,
+    title: browser.i18n.getMessage('adjustImageSize'),
+    parentId: MENU_PARENT_ID,
     contexts: ['image']
   });
 
@@ -49,6 +57,7 @@ browser.menus.onShown.addListener(async (info, tab) => {
   const isComposeTab = composeTabs.some(composeTab => composeTab.id === tab.id);
   if (!isComposeTab) {
     await browser.menus.update(MENU_PARENT_ID, { visible: false });
+    await browser.menus.update(SIZE_CONTROLS_MENU_ID, { visible: false });
     await browser.menus.update(PROTECTION_MENU_ID, { visible: false });
     await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: false });
     await browser.menus.update(ADJUST_SIZE_MENU_ID, { visible: false });
@@ -65,6 +74,7 @@ browser.menus.onShown.addListener(async (info, tab) => {
     const shouldRestoreNativeSize = isUnprotected && state?.nonNativeSize === true;
     const shouldAdjustSize = isUnprotected && state?.oversized === true;
     await browser.menus.update(MENU_PARENT_ID, { visible: isProtected || isUnprotected });
+    await browser.menus.update(SIZE_CONTROLS_MENU_ID, { visible: true, enabled: isUnprotected });
     await browser.menus.update(PROTECTION_MENU_ID, {
       visible: isProtected || isUnprotected,
       icons: {
@@ -76,6 +86,7 @@ browser.menus.onShown.addListener(async (info, tab) => {
     await browser.menus.refresh();
   } catch {
     await browser.menus.update(MENU_PARENT_ID, { visible: false });
+    await browser.menus.update(SIZE_CONTROLS_MENU_ID, { visible: false });
     await browser.menus.update(PROTECTION_MENU_ID, { visible: false });
     await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: false });
     await browser.menus.update(ADJUST_SIZE_MENU_ID, { visible: false });
@@ -89,6 +100,8 @@ browser.menus.onClicked.addListener(async (info, tab) => {
 
   const messageType = info.menuItemId === PROTECTION_MENU_ID
     ? 'toggleContextImageProtection'
+    : info.menuItemId === SIZE_CONTROLS_MENU_ID
+      ? 'showContextImageSizeControls'
     : info.menuItemId === NATIVE_SIZE_MENU_ID
       ? 'restoreContextImageNativeSize'
       : info.menuItemId === ADJUST_SIZE_MENU_ID

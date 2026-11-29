@@ -14,5 +14,9 @@
   "protectOriginalImagesDescription": { "message": "Verhindert Änderungen an Größe und Auflösung bereits vorhandener Bilder in Antworten und weitergeleiteten Nachrichten." },
   "compressionProtection": { "message": "Kompressionsschutz" },
   "restoreNativeSize": { "message": "Originalgröße herstellen" },
-  "fitImageToWindow": { "message": "Bildgröße anpassen" }
+  "fitImageToWindow": { "message": "Bildgröße anpassen" },
+  "adjustImageSize": { "message": "Größe anpassen" },
+  "imageWidth": { "message": "Bildbreite" },
+  "imageHeight": { "message": "Bildhöhe" },
+  "lockAspectRatio": { "message": "Seitenverhältnis beibehalten" }
 }

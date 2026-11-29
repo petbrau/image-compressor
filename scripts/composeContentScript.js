@@ -9,6 +9,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
   const lockedImageStates = new WeakMap();
   const lockedMutations = new WeakSet();
   let contextMenuImage = null;
+  let closeSizeControls = () => {};
 
   let protectOriginalImages = true;
   let initializationComplete = false;
@@ -80,6 +81,108 @@ if (globalThis.__imageCompressorComposeLoaded) {
     img.style.setProperty('height', `${height}px`, 'important');
     img.style.setProperty('max-width', 'none', 'important');
     img.style.setProperty('max-height', 'none', 'important');
+  }
+
+  function showSizeControls(img) {
+    closeSizeControls();
+    if (!img.isConnected || isProtectedImage(img)) return;
+
+    const rect = img.getBoundingClientRect();
+    let width = Math.max(1, Math.round(rect.width));
+    let height = Math.max(1, Math.round(rect.height));
+    let ratio = width / height;
+    let locked = true;
+    const host = document.createElement('div');
+    host.contentEditable = 'false';
+    host.style.cssText = 'position:fixed;z-index:2147483647;width:180px;height:180px;pointer-events:none;';
+    const shadow = host.attachShadow({ mode: 'closed' });
+    const style = document.createElement('style');
+    style.textContent = `
+      :host { font: 13px sans-serif; }
+      .controls { display: grid; grid-template: 32px 148px / 148px 32px; }
+      input { margin: 0; accent-color: #2563a6; cursor: pointer; pointer-events: auto; }
+      .width { width: 148px; height: 32px; grid-area: 1 / 1; }
+      .height { width: 32px; height: 148px; grid-area: 2 / 2; writing-mode: vertical-lr; direction: rtl; }
+      button { grid-area: 1 / 2; width: 32px; height: 32px; padding: 0; border: 1px solid #777; background: #fff; cursor: pointer; font-size: 18px; pointer-events: auto; }
+    `;
+    const controls = document.createElement('div');
+    controls.className = 'controls';
+    const widthSlider = document.createElement('input');
+    const heightSlider = document.createElement('input');
+    widthSlider.type = heightSlider.type = 'range';
+    widthSlider.className = 'width';
+    heightSlider.className = 'height';
+    widthSlider.min = heightSlider.min = '1';
+    widthSlider.max = String(Math.max(width * 2, img.naturalWidth * 2, getEditorWidth()));
+    heightSlider.max = String(Math.max(height * 2, img.naturalHeight * 2));
+    widthSlider.value = String(width);
+    heightSlider.value = String(height);
+    widthSlider.setAttribute('aria-label', browser.i18n.getMessage('imageWidth'));
+    heightSlider.setAttribute('aria-label', browser.i18n.getMessage('imageHeight'));
+    const lockButton = document.createElement('button');
+    lockButton.type = 'button';
+    const updateLock = () => {
+      lockButton.textContent = locked ? '\uD83D\uDD12' : '\uD83D\uDD13';
+      lockButton.title = browser.i18n.getMessage('lockAspectRatio');
+      lockButton.setAttribute('aria-label', lockButton.title);
+      lockButton.setAttribute('aria-pressed', String(locked));
+    };
+    updateLock();
+    lockButton.addEventListener('click', () => {
+      locked = !locked;
+      if (locked) ratio = width / height;
+      updateLock();
+    });
+    const updateSize = changedWidth => {
+      if (!img.isConnected || isProtectedImage(img)) {
+        closeSizeControls();
+        return;
+      }
+      if (changedWidth) {
+        width = Number(widthSlider.value);
+        if (locked) height = Math.max(1, Math.round(width / ratio));
+      } else {
+        height = Number(heightSlider.value);
+        if (locked) width = Math.max(1, Math.round(height * ratio));
+      }
+      widthSlider.max = String(Math.max(Number(widthSlider.max), width));
+      heightSlider.max = String(Math.max(Number(heightSlider.max), height));
+      widthSlider.value = String(width);
+      heightSlider.value = String(height);
+      applyFixedSize(img, width, height);
+      managedImages.add(img);
+    };
+    widthSlider.addEventListener('input', () => updateSize(true));
+    heightSlider.addEventListener('input', () => updateSize(false));
+    widthSlider.addEventListener('change', () => positionControls());
+    heightSlider.addEventListener('change', () => positionControls());
+    controls.append(widthSlider, heightSlider, lockButton);
+    shadow.append(style, controls);
+    const positionControls = () => {
+      const imageRect = img.getBoundingClientRect();
+      host.style.left = `${Math.max(0, Math.min(window.innerWidth - 180, imageRect.right - 180))}px`;
+      host.style.top = `${Math.max(0, Math.min(window.innerHeight - 180, imageRect.top))}px`;
+    };
+    const onOutsidePointer = event => {
+      if (!event.composedPath().includes(host)) closeSizeControls();
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') closeSizeControls();
+    };
+    closeSizeControls = () => {
+      host.remove();
+      document.removeEventListener('pointerdown', onOutsidePointer, true);
+      document.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('resize', positionControls);
+      window.removeEventListener('scroll', positionControls, true);
+      closeSizeControls = () => {};
+    };
+    document.documentElement.append(host);
+    positionControls();
+    document.addEventListener('pointerdown', onOutsidePointer, true);
+    document.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('resize', positionControls);
+    window.addEventListener('scroll', positionControls, true);
   }
 
   function applyResponsiveSize(img) {
@@ -300,6 +403,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
     if (message?.type === 'toggleContextImageProtection') {
       if (contextMenuImage?.isConnected) {
+        closeSizeControls();
         const shouldProtect = !isProtectedImage(contextMenuImage);
         individualProtection.set(contextMenuImage, shouldProtect);
         if (shouldProtect || isProtectedImage(contextMenuImage)) {
@@ -308,6 +412,12 @@ if (globalThis.__imageCompressorComposeLoaded) {
           lockedImageStates.delete(contextMenuImage);
         }
       }
+      return { ready: true };
+    }
+
+    if (message?.type === 'showContextImageSizeControls') {
+      const img = contextMenuImage;
+      if (img?.isConnected && !isProtectedImage(img)) showSizeControls(img);
       return { ready: true };
     }
 
@@ -344,6 +454,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
     if (!message || message.type !== 'prepareSend') return;
 
+    closeSizeControls();
     const quality = typeof message.quality === 'number' ? message.quality : 0.60;
     const images = Array.from(document.images);
     await Promise.all(images.map(img => recomputeImage(img, quality)));
