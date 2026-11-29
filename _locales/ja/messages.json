@@ -16,7 +16,7 @@
   "restoreNativeSize": { "message": "元のサイズに戻す" },
   "adjustImageSize": { "message": "サイズを変更" },
   "sizePresetsHeading": { "message": "画像サイズのプリセット (px)" },
-  "sizePresetsDescription": { "message": "画像のサイズ変更時に、これらの値がクイック選択ボタンとして表示されます。幅と高さは個別に設定できます。縦横比を固定している場合、もう一方の寸法は自動的に調整されます。" },
+  "sizePresetsDescription": { "message": "画像のサイズ変更時に、これらの値がクイック選択ボタンとして表示されます。幅と高さは個別に設定できます。縦横比を固定すると、もう一方の寸法が自動的に調整されます。" },
   "imageWidth": { "message": "画像の幅" },
   "imageHeight": { "message": "画像の高さ" },
   "undoImageSize": { "message": "調整前のサイズに戻す" },

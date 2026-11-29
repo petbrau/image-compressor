@@ -45,10 +45,14 @@ browser.storage.local.get(Object.values(presetKeys)).then(data => {
       input.setAttribute('aria-label', `${browser.i18n.getMessage(axis === 'width' ? 'imageWidth' : 'imageHeight')} ${index + 1}`);
       input.disabled = false;
       input.addEventListener('change', () => {
-        if (!input.validity.valid || input.value === '') {
-          input.reportValidity();
-          return;
-        }
+        const rawValue = input.value.trim();
+        const parsedValue = rawValue === '' ? NaN : Number(rawValue);
+        const normalizedValue = Number.isFinite(parsedValue)
+          ? Math.min(100000, Math.max(1, Math.round(parsedValue)))
+          : 1;
+
+        input.value = String(normalizedValue);
+
         if (inputs.every(field => field.value !== '' && field.validity.valid)) {
           browser.storage.local.set({ [presetKeys[axis]]: inputs.map(field => Number(field.value)) });
         }

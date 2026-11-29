@@ -16,7 +16,7 @@
   "restoreNativeSize": { "message": "Przywróć oryginalny rozmiar" },
   "adjustImageSize": { "message": "Zmień rozmiar" },
   "sizePresetsHeading": { "message": "Gotowe rozmiary obrazu (px)" },
-  "sizePresetsDescription": { "message": "Te wartości są wyświetlane jako przyciski szybkiego wyboru podczas zmiany rozmiaru obrazu. Szerokość i wysokość można ustawić osobno; przy zablokowanych proporcjach drugi wymiar dostosowuje się automatycznie." },
+  "sizePresetsDescription": { "message": "Te wartości są wyświetlane jako przyciski szybkiego wyboru podczas zmiany rozmiaru obrazu. Szerokość i wysokość można ustawić osobno. Przy zablokowanych proporcjach drugi wymiar jest dostosowywany automatycznie." },
   "imageWidth": { "message": "Szerokość obrazu" },
   "imageHeight": { "message": "Wysokość obrazu" },
   "undoImageSize": { "message": "Przywróć rozmiar sprzed zmiany" },
