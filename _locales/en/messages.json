@@ -15,6 +15,7 @@
   "compressionProtection": { "message": "Compression protection" },
   "restoreNativeSize": { "message": "Restore native size" },
   "adjustImageSize": { "message": "Adjust size" },
+  "sizePresetsHeading": { "message": "Image size presets (px)" },
   "imageWidth": { "message": "Image width" },
   "imageHeight": { "message": "Image height" },
   "lockAspectRatio": { "message": "Maintain aspect ratio" }

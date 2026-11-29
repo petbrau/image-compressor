@@ -15,6 +15,7 @@
   "compressionProtection": { "message": "Protection contre la compression" },
   "restoreNativeSize": { "message": "Rétablir la taille d’origine" },
   "adjustImageSize": { "message": "Modifier la taille" },
+  "sizePresetsHeading": { "message": "Dimensions prédéfinies des images (px)" },
   "imageWidth": { "message": "Largeur de l’image" },
   "imageHeight": { "message": "Hauteur de l’image" },
   "lockAspectRatio": { "message": "Conserver les proportions" }

@@ -102,6 +102,16 @@
       gap: 16px;
     }
 
+    .preset-table { width: 100%; table-layout: fixed; border-spacing: 4px; }
+    .preset-table th { width: 92px; text-align: left; font-size: 13px; }
+    .preset-table input { width: 100%; min-width: 0; padding: 6px 2px; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+    .preset-table input::-webkit-inner-spin-button, .preset-table input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    @media (max-width: 480px) {
+      .preset-table th { width: 65px; font-size: 11px; overflow-wrap: anywhere; }
+      .preset-table input { font-size: 10px; padding-inline: 1px; }
+      .setting { padding: 16px; }
+    }
+
     input[type="range"] {
       width: 100%;
       accent-color: #2563eb;
@@ -158,6 +168,34 @@
             Re-encode JPEG and PNG image attachments before sending. Replace a file only when smaller; dimensions stay the same, but metadata such as EXIF is removed.
           </p>
         </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="size-presets-heading" style="margin-top: 20px;">
+      <div class="panel-heading">
+        <h2 id="size-presets-heading" data-i18n="sizePresetsHeading">Image size presets (px)</h2>
+      </div>
+      <div class="setting">
+        <table class="preset-table" aria-labelledby="size-presets-heading">
+          <tbody>
+            <tr>
+              <th scope="row" data-i18n="imageWidth">Image width</th>
+              <td><input type="number" min="1" max="100000" step="1" value="200" data-preset="width" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="400" data-preset="width" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="600" data-preset="width" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="800" data-preset="width" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="1000" data-preset="width" disabled></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="imageHeight">Image height</th>
+              <td><input type="number" min="1" max="100000" step="1" value="200" data-preset="height" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="400" data-preset="height" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="600" data-preset="height" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="800" data-preset="height" disabled></td>
+              <td><input type="number" min="1" max="100000" step="1" value="1000" data-preset="height" disabled></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 

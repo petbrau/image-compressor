@@ -23,6 +23,40 @@ function translatePage() {
 
 translatePage();
 
+const presetDefaults = [200, 400, 600, 800, 1000];
+const presetKeys = { width: 'imageWidthPresets', height: 'imageHeightPresets' };
+const presetInputs = Object.fromEntries(Object.keys(presetKeys).map(axis => [
+  axis, Array.from(document.querySelectorAll(`[data-preset="${axis}"]`))
+]));
+
+browser.storage.local.get(Object.values(presetKeys)).then(data => {
+  for (const [axis, inputs] of Object.entries(presetInputs)) {
+    const saved = data[presetKeys[axis]];
+    inputs.forEach((input, index) => {
+      const value = saved?.[index];
+      input.value = String(Number.isInteger(value) && value >= 1 && value <= 100000 ? value : presetDefaults[index]);
+    });
+  }
+}).catch(error => {
+  console.warn(browser.i18n.getMessage('loadError'), error);
+}).finally(() => {
+  for (const [axis, inputs] of Object.entries(presetInputs)) {
+    inputs.forEach((input, index) => {
+      input.setAttribute('aria-label', `${browser.i18n.getMessage(axis === 'width' ? 'imageWidth' : 'imageHeight')} ${index + 1}`);
+      input.disabled = false;
+      input.addEventListener('change', () => {
+        if (!input.validity.valid || input.value === '') {
+          input.reportValidity();
+          return;
+        }
+        if (inputs.every(field => field.value !== '' && field.validity.valid)) {
+          browser.storage.local.set({ [presetKeys[axis]]: inputs.map(field => Number(field.value)) });
+        }
+      });
+    });
+  }
+});
+
 if (compressImageAttachmentsInput) {
   compressImageAttachmentsInput.addEventListener('change', () => {
     browser.storage.local.set({ compressImageAttachments: compressImageAttachmentsInput.checked });

@@ -15,6 +15,7 @@
   "compressionProtection": { "message": "圧縮保護" },
   "restoreNativeSize": { "message": "元のサイズに戻す" },
   "adjustImageSize": { "message": "サイズを変更" },
+  "sizePresetsHeading": { "message": "画像サイズのプリセット (px)" },
   "imageWidth": { "message": "画像の幅" },
   "imageHeight": { "message": "画像の高さ" },
   "lockAspectRatio": { "message": "縦横比を維持" }

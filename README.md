@@ -61,13 +61,17 @@ Inline images in signatures, quotations, forwarded content, and images covered b
 
 This setting is enabled by default. It prevents changes to images that were already present when a compose window was initialized, including images in replies and forwarded messages. Signature images and quoted message images are also protected regardless of this setting.
 
+### Image size presets
+
+Configure five width and five height values in pixels. Both rows default to 200, 400, 600, 800, and 1000 pixels. These values appear as buttons beside the image size sliders.
+
 ## Context menu
 
 Right-click an image in a compose window to access:
 
 - **Compression protection** — protect or unprotect the selected image. Protected images are skipped during recomputation, and changes to their saved display dimensions are restored.
 - **Restore native size** — set the display dimensions to the image's original pixel dimensions. Available for unprotected images when either displayed dimension differs from the original by at least one pixel.
-- **Adjust size** — adjust the displayed width and height directly with sliders in the top-right corner of the editor. They range from 10% to 120% of the visible editor window's width and height, respectively. The lock keeps the current aspect ratio by default, even when the resulting other dimension falls outside its slider's range; click it to adjust the dimensions independently. Click outside the controls or press Escape to close them.
+- **Adjust size** — adjust the displayed width and height directly with sliders in the top-right corner of the editor, or select a configured pixel value using the adjacent buttons. The sliders initially range from 10% to 120% of the visible editor window's width and height, respectively, and expand when needed to accommodate the selected dimensions. The lock keeps the current aspect ratio by default; click it to adjust the dimensions independently. Click outside the controls or press Escape to close them.
 
 The two size actions remain visible but are disabled for protected images. Restoring native size is also disabled when the image is already at its native size.
 
