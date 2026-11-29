@@ -13,7 +13,7 @@ After you insert an image, the add-on performs a one-time resize to fit approxim
 - Offers configurable recomputation from 30% through 100%.
 - Optionally recompresses JPEG and PNG attachments before sending.
 - Protects images in signatures, quoted replies, and forwarded message content.
-- Includes image context-menu actions to toggle compression protection, restore native size, and fit an image to the editor.
+- Includes image context-menu actions to toggle compression protection, restore native size, and adjust image dimensions.
 - Uses Thunderbird Manifest V3 and works with Thunderbird 128 or newer.
 
 ## Languages
@@ -65,12 +65,11 @@ This setting is enabled by default. It prevents changes to images that were alre
 
 Right-click an image in a compose window to access:
 
-- **Adjust size** — adjust the displayed width and height directly with sliders in the top-right corner of the editor. They range from 10% to 120% of the visible editor window's width and height, respectively. The lock keeps the current aspect ratio by default, even when the resulting other dimension falls outside its slider's range; click it to adjust the dimensions independently. Click outside the controls or press Escape to close them.
 - **Compression protection** — protect or unprotect the selected image. Protected images are skipped during recomputation, and changes to their saved display dimensions are restored.
 - **Restore native size** — set the display dimensions to the image's original pixel dimensions. Available for unprotected images when either displayed dimension differs from the original by at least one pixel.
-- **Fit image to window** — resize an oversized, unprotected image to fit within 95% of the compose editor width.
+- **Adjust size** — adjust the displayed width and height directly with sliders in the top-right corner of the editor. They range from 10% to 120% of the visible editor window's width and height, respectively. The lock keeps the current aspect ratio by default, even when the resulting other dimension falls outside its slider's range; click it to adjust the dimensions independently. Click outside the controls or press Escape to close them.
 
-The two size actions remain visible but are disabled when they do not apply.
+The two size actions remain visible but are disabled for protected images. Restoring native size is also disabled when the image is already at its native size.
 
 ## Installation
 

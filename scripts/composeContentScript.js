@@ -396,9 +396,6 @@ if (globalThis.__imageCompressorComposeLoaded) {
             Math.abs(rect.width - img.naturalWidth) >= 1 ||
             Math.abs(rect.height - img.naturalHeight) >= 1
           )
-        ),
-        oversized: Boolean(
-          img && !isProtected && rect?.width > getEditorWidth()
         )
       };
     }
@@ -420,21 +417,6 @@ if (globalThis.__imageCompressorComposeLoaded) {
     if (message?.type === 'showContextImageSizeControls') {
       const img = contextMenuImage;
       if (img?.isConnected && !isProtectedImage(img)) showSizeControls(img);
-      return { ready: true };
-    }
-
-    if (message?.type === 'adjustContextImageSize') {
-      const img = contextMenuImage;
-      if (img?.isConnected && !isProtectedImage(img)) {
-        if (!(img.complete && img.naturalWidth > 0)) {
-          const loaded = await waitForImageLoad(img);
-          if (!loaded || !img.isConnected || isProtectedImage(img)) return { ready: true };
-        }
-
-        if (img.getBoundingClientRect().width > getEditorWidth()) {
-          applyResponsiveSize(img);
-        }
-      }
       return { ready: true };
     }
 

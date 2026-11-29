@@ -14,7 +14,6 @@
   "protectOriginalImagesDescription": { "message": "返信や転送メッセージに既に含まれる画像のサイズと解像度の変更を防ぎます。" },
   "compressionProtection": { "message": "圧縮保護" },
   "restoreNativeSize": { "message": "元のサイズに戻す" },
-  "fitImageToWindow": { "message": "画像サイズを調整" },
   "adjustImageSize": { "message": "サイズを変更" },
   "imageWidth": { "message": "画像の幅" },
   "imageHeight": { "message": "画像の高さ" },

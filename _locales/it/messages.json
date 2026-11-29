@@ -14,7 +14,6 @@
   "protectOriginalImagesDescription": { "message": "Impedisce modifiche a dimensioni e risoluzione delle immagini già presenti nelle risposte e nei messaggi inoltrati." },
   "compressionProtection": { "message": "Protezione dalla compressione" },
   "restoreNativeSize": { "message": "Ripristina dimensioni originali" },
-  "fitImageToWindow": { "message": "Adatta dimensioni immagine" },
   "adjustImageSize": { "message": "Modifica dimensioni" },
   "imageWidth": { "message": "Larghezza immagine" },
   "imageHeight": { "message": "Altezza immagine" },
