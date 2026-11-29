@@ -108,7 +108,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       .width { width: 100%; height: 32px; grid-area: 1 / 1 / 2 / 3; }
       .height { width: 32px; height: 188px; grid-area: 2 / 3 / 4 / 4; writing-mode: vertical-lr; direction: rtl; }
       button { padding: 0; border: 1px solid #777; background: #fff; color: #222; cursor: pointer; pointer-events: auto; }
-      .lock { grid-area: 1 / 3; width: 32px; height: 32px; font-size: 18px; }
+      .lock { grid-area: 1 / 3; width: 32px; height: 32px; border: 0; background: transparent; font-size: 18px; }
       .undo { grid-area: 2 / 2; margin: 0 2px; font-size: 18px; line-height: 1; }
       .undo:disabled { opacity: 0.5; cursor: default; }
       .presets { display: grid; gap: 2px; pointer-events: auto; }
