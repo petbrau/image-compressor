@@ -126,10 +126,12 @@ if (globalThis.__imageCompressorComposeLoaded) {
     widthSlider.className = 'width';
     heightSlider.className = 'height';
     const updateSliderRanges = () => {
-      widthSlider.min = String(Math.min(width, sliderLimit, Math.max(1, Math.round(window.innerWidth * 0.1))));
-      widthSlider.max = String(sliderLimit);
-      heightSlider.min = String(Math.min(height, sliderLimit, Math.max(1, Math.round(window.innerHeight * 0.1))));
-      heightSlider.max = String(sliderLimit);
+      const widthMin = Math.min(width, Math.max(1, Math.round(window.innerWidth * 0.1)));
+      const heightMin = Math.min(height, Math.max(1, Math.round(window.innerHeight * 0.1)));
+      widthSlider.min = String(widthMin > sliderLimit ? 10 : widthMin);
+      widthSlider.max = String(Math.min(sliderLimit, Math.max(width, Math.round(window.innerWidth * 1.2))));
+      heightSlider.min = String(heightMin > sliderLimit ? 10 : heightMin);
+      heightSlider.max = String(Math.min(sliderLimit, Math.max(height, Math.round(window.innerHeight * 1.2))));
       widthSlider.value = String(width);
       heightSlider.value = String(height);
     };
