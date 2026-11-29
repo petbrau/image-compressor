@@ -1,8 +1,8 @@
 # Image Compressor
 
-A Thunderbird add-on that reduces the pixel dimensions of images before a message is sent while keeping the visible size in the compose editor unchanged.
+Image Compressor helps reduce image data in Thunderbird messages while preserving inline images' displayed size during recompression. When you insert an image, it automatically adjusts the displayed dimensions to fit the editor and recomputes reduced images before sending. You can fine-tune image size with width and height sliders, quick-select presets, and an aspect-ratio lock, or restore an image to its native size.
 
-After you insert an image, the add-on performs a one-time resize to fit approximately 95% of the compose editor width. It does not continuously resize images when the editor window changes. Manual size changes remain in effect; only images whose displayed width or height is smaller than their original resolution are recomputed before sending.
+The add-on can also recompress JPEG and PNG file attachments before sending, replacing an attachment only when the new file is smaller. Protection controls keep original images in signatures, quoted replies, and forwarded content unchanged, and let you protect individual images. Image dimensions and compression quality are configurable, so you can choose the balance that works for each message.
 
 ## Features
 
