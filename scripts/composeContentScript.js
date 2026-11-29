@@ -104,6 +104,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       .width { width: 148px; height: 32px; grid-area: 1 / 1; }
       .height { width: 32px; height: 148px; grid-area: 2 / 2; writing-mode: vertical-lr; direction: rtl; }
       button { grid-area: 1 / 2; width: 32px; height: 32px; padding: 0; border: 1px solid #777; background: #fff; cursor: pointer; font-size: 18px; pointer-events: auto; }
+      output { grid-area: 1 / 1 / 3 / 2; place-self: center; max-width: 140px; padding: 4px; background: rgba(255, 255, 255, 0.9); color: #222; text-align: center; overflow-wrap: anywhere; }
     `;
     const controls = document.createElement('div');
     controls.className = 'controls';
@@ -137,6 +138,11 @@ if (globalThis.__imageCompressorComposeLoaded) {
       if (locked) ratio = width / height;
       updateLock();
     });
+    const sizeDisplay = document.createElement('output');
+    const updateSizeDisplay = () => {
+      sizeDisplay.textContent = `${width} x ${height} px`;
+    };
+    updateSizeDisplay();
     const updateSize = changedWidth => {
       if (!img.isConnected || isProtectedImage(img)) {
         closeSizeControls();
@@ -152,11 +158,12 @@ if (globalThis.__imageCompressorComposeLoaded) {
       widthSlider.value = String(width);
       heightSlider.value = String(height);
       applyFixedSize(img, width, height);
+      updateSizeDisplay();
       managedImages.add(img);
     };
     widthSlider.addEventListener('input', () => updateSize(true));
     heightSlider.addEventListener('input', () => updateSize(false));
-    controls.append(widthSlider, heightSlider, lockButton);
+    controls.append(widthSlider, heightSlider, lockButton, sizeDisplay);
     shadow.append(style, controls);
     const onOutsidePointer = event => {
       if (!event.composedPath().includes(host)) closeSizeControls();
