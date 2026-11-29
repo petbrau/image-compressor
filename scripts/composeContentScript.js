@@ -105,7 +105,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       :host { font: 13px sans-serif; }
       .controls { display: grid; grid-template: 32px 24px 164px / 200px 48px 32px; }
       input { margin: 0; accent-color: #2563a6; cursor: pointer; pointer-events: auto; }
-      .width { width: 200px; height: 32px; grid-area: 1 / 1; }
+      .width { width: 100%; height: 32px; grid-area: 1 / 1 / 2 / 3; }
       .height { width: 32px; height: 188px; grid-area: 2 / 3 / 4 / 4; writing-mode: vertical-lr; direction: rtl; }
       button { padding: 0; border: 1px solid #777; background: #fff; color: #222; cursor: pointer; pointer-events: auto; }
       .lock { grid-area: 1 / 3; width: 32px; height: 32px; font-size: 18px; }
@@ -115,7 +115,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       .width-presets { grid-area: 2 / 1; grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .height-presets { grid-area: 3 / 2; grid-template-rows: repeat(5, minmax(0, 1fr)); padding: 2px; }
       .presets button { min-width: 0; font-size: 10px; font-variant-numeric: tabular-nums; }
-      output { grid-area: 3 / 1; place-self: center; max-width: 192px; padding: 4px; background: rgba(255, 255, 255, 0.9); color: #222; text-align: center; overflow-wrap: anywhere; }
+      output { grid-area: 2 / 1 / 4 / 3; place-self: center; max-width: 192px; padding: 4px; background: rgba(255, 255, 255, 0.9); color: #222; text-align: center; overflow-wrap: anywhere; }
     `;
     const controls = document.createElement('div');
     controls.className = 'controls';
