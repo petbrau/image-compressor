@@ -28,28 +28,25 @@ const presetInputs = Object.fromEntries(Object.keys(PRESET_KEYS).map(axis => [
   axis, Array.from(document.querySelectorAll(`[data-preset="${axis}"]`))
 ]));
 
-browser.storage.local.get(Object.values(PRESET_KEYS)).then(data => {
+function updateQualityDisplay() {
+  qSpan.textContent = `${Math.round(qInput.value * 100)}%`;
+}
+
+function normalizePreset(rawValue) {
+  const parsedValue = rawValue === '' ? NaN : Number(rawValue);
+  return Number.isFinite(parsedValue)
+    ? Math.min(PRESET_MAX, Math.max(PRESET_MIN, Math.round(parsedValue)))
+    : PRESET_MIN;
+}
+
+function enablePresetInputs() {
   for (const [axis, inputs] of Object.entries(presetInputs)) {
-    const saved = data[PRESET_KEYS[axis]];
+    const axisLabel = browser.i18n.getMessage(axis === 'width' ? 'imageWidth' : 'imageHeight');
     inputs.forEach((input, index) => {
-      input.value = String(getPresetValue(saved?.[index], index));
-    });
-  }
-}).catch(error => {
-  console.warn(browser.i18n.getMessage('loadError'), error);
-}).finally(() => {
-  for (const [axis, inputs] of Object.entries(presetInputs)) {
-    inputs.forEach((input, index) => {
-      input.setAttribute('aria-label', `${browser.i18n.getMessage(axis === 'width' ? 'imageWidth' : 'imageHeight')} ${index + 1}`);
+      input.setAttribute('aria-label', `${axisLabel} ${index + 1}`);
       input.disabled = false;
       input.addEventListener('change', () => {
-        const rawValue = input.value.trim();
-        const parsedValue = rawValue === '' ? NaN : Number(rawValue);
-        const normalizedValue = Number.isFinite(parsedValue)
-          ? Math.min(PRESET_MAX, Math.max(PRESET_MIN, Math.round(parsedValue)))
-          : PRESET_MIN;
-
-        input.value = String(normalizedValue);
+        input.value = String(normalizePreset(input.value.trim()));
 
         if (inputs.every(field => field.value !== '' && field.validity.valid)) {
           browser.storage.local.set({ [PRESET_KEYS[axis]]: inputs.map(field => Number(field.value)) });
@@ -57,52 +54,46 @@ browser.storage.local.get(Object.values(PRESET_KEYS)).then(data => {
       });
     });
   }
-});
+}
 
-if (compressImageAttachmentsInput) {
-  compressImageAttachmentsInput.addEventListener('change', () => {
-    browser.storage.local.set({ compressImageAttachments: compressImageAttachmentsInput.checked });
-  });
-
-  browser.storage.local.get(['compressImageAttachments']).then(data => {
+async function loadSettings() {
+  try {
+    const data = await browser.storage.local.get([
+      'quality',
+      'compressImageAttachments',
+      'protectOriginalImages',
+      ...Object.values(PRESET_KEYS)
+    ]);
+    if (typeof data.quality === 'number') qInput.value = String(data.quality);
     compressImageAttachmentsInput.checked = data.compressImageAttachments === true;
-  }).catch(error => {
+    protectInput.checked = data.protectOriginalImages !== false;
+    for (const [axis, inputs] of Object.entries(presetInputs)) {
+      inputs.forEach((input, index) => {
+        input.value = String(getPresetValue(data[PRESET_KEYS[axis]]?.[index], index));
+      });
+    }
+  } catch (error) {
     console.warn(browser.i18n.getMessage('loadError'), error);
     compressImageAttachmentsInput.checked = false;
-  });
-}
-
-if (protectInput) {
-  protectInput.addEventListener('change', () => {
-    browser.storage.local.set({ protectOriginalImages: protectInput.checked });
-  });
-
-  browser.storage.local.get(['protectOriginalImages']).then(data => {
-    protectInput.checked = data.protectOriginalImages !== false;
-  }).catch(error => {
-    console.warn(browser.i18n.getMessage('loadError'), error);
     protectInput.checked = true;
-  });
-}
-
-if (qInput && qSpan) {
-  function updateDisplay() {
-    const pct = Math.round(qInput.value * 100);
-    qSpan.textContent = `${pct}%`;
   }
 
-  qInput.addEventListener('input', () => {
-    updateDisplay();
-    browser.storage.local.set({ quality: parseFloat(qInput.value) });
-  });
-
-  browser.storage.local.get(['quality']).then(data => {
-    if (typeof data.quality === 'number') {
-      qInput.value = String(data.quality);
-    }
-    updateDisplay();
-  }).catch(error => {
-    console.warn(browser.i18n.getMessage('loadError'), error);
-    updateDisplay();
-  });
+  updateQualityDisplay();
+  enablePresetInputs();
 }
+
+compressImageAttachmentsInput.addEventListener('change', () => {
+  browser.storage.local.set({ compressImageAttachments: compressImageAttachmentsInput.checked });
+});
+
+protectInput.addEventListener('change', () => {
+  browser.storage.local.set({ protectOriginalImages: protectInput.checked });
+});
+
+// The display follows the slider live; the value is stored once the change is committed.
+qInput.addEventListener('input', updateQualityDisplay);
+qInput.addEventListener('change', () => {
+  browser.storage.local.set({ quality: parseFloat(qInput.value) });
+});
+
+loadSettings();
