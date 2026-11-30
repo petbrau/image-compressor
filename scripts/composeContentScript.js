@@ -285,6 +285,9 @@ if (globalThis.__imageCompressorComposeLoaded) {
       return;
     }
 
+    // Images already present in the original message keep their size.
+    if (initialImages.has(img)) return;
+
     // Apply once: do not resize managed images again.
     if (managedImages.has(img)) return;
 
