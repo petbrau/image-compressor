@@ -112,8 +112,9 @@ function getImageMimeType(file, name) {
   return null;
 }
 
+// Returns true when processing failed.
 async function compressImageAttachment(tabId, attachment, quality) {
-  if (quality >= 1) return;
+  if (quality >= 1) return false;
 
   let bitmap;
   let name = attachment.name || 'attachment';
@@ -121,10 +122,10 @@ async function compressImageAttachment(tabId, attachment, quality) {
     const file = await browser.compose.getAttachmentFile(attachment.id);
     name = attachment.name || file.name;
     const mimeType = getImageMimeType(file, name);
-    if (!mimeType) return;
+    if (!mimeType) return false;
 
     bitmap = await createImageBitmap(file);
-    if (bitmap.width * bitmap.height > MAX_ATTACHMENT_PIXELS) return;
+    if (bitmap.width * bitmap.height > MAX_ATTACHMENT_PIXELS) return false;
 
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
     const context = canvas.getContext('2d');
@@ -135,7 +136,7 @@ async function compressImageAttachment(tabId, attachment, quality) {
       type: mimeType,
       ...(mimeType === 'image/jpeg' ? { quality: Math.min(0.95, quality) } : {})
     });
-    if (blob.size >= file.size) return;
+    if (blob.size >= file.size) return false;
 
     const compressedFile = new File([blob], name, {
       type: mimeType,
@@ -145,6 +146,7 @@ async function compressImageAttachment(tabId, attachment, quality) {
       file: compressedFile,
       name
     });
+    return false;
   } catch (error) {
     console.warn(`Image attachment could not be compressed: ${name}`, error);
     return true;

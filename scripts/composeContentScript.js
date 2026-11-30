@@ -395,14 +395,15 @@ if (globalThis.__imageCompressorComposeLoaded) {
     });
   }
 
+  // Returns true when processing failed.
   async function recomputeImage(img, quality) {
-    if (quality >= 1) return;
-    if (isProtectedImage(img)) return;
-    // Verhindert wiederholtes Skalieren und Neu-Kodieren bei erneutem Senden.
-    if (recomputedSources.get(img) === img.src) return;
+    if (quality >= 1) return false;
+    if (isProtectedImage(img)) return false;
+    // Do not scale and re-encode again when sending is retried.
+    if (recomputedSources.get(img) === img.src) return false;
 
     const mimeType = getSupportedMimeType(img);
-    if (!mimeType) return;
+    if (!mimeType) return false;
 
     if (!(img.complete && img.naturalWidth > 0)) {
       const loaded = await waitForImageLoad(img);
@@ -417,7 +418,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const displayWidth = Math.round(attributeWidth > 0 ? attributeWidth : rect.width);
     const displayHeight = Math.round(attributeHeight > 0 ? attributeHeight : rect.height);
 
-    if (!originalWidth || !originalHeight || !displayWidth || !displayHeight) return;
+    if (!originalWidth || !originalHeight || !displayWidth || !displayHeight) return false;
 
     const pixelProgress = quality <= 0.5
       ? 0
@@ -429,7 +430,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const targetWidth = Math.max(1, Math.round(originalWidth * pixelScale));
     const targetHeight = Math.max(1, Math.round(originalHeight * pixelScale));
 
-    if (targetWidth >= originalWidth && targetHeight >= originalHeight) return;
+    if (targetWidth >= originalWidth && targetHeight >= originalHeight) return false;
 
     try {
       const canvas = document.createElement('canvas');
@@ -456,6 +457,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       img.style.removeProperty('height');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
+      return false;
     } catch (error) {
       console.warn('Image could not be recomputed before sending:', error);
       return true;
@@ -521,7 +523,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const images = Array.from(document.images);
     const failures = await Promise.all(images.map(img => recomputeImage(img, quality)));
 
-    return { ready: true, failed: failures.some(Boolean) };
+    return { ready: true, failed: failures.includes(true) };
   });
 
   browser.storage.onChanged.addListener((changes, areaName) => {
