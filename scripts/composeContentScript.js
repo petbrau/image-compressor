@@ -9,6 +9,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
   const individualProtection = new WeakMap();
   const lockedImageStates = new WeakMap();
   const lockedMutations = new WeakSet();
+  const recomputedSources = new WeakMap();
   let contextMenuImage = null;
   let closeSizeControls = () => {};
 
@@ -397,6 +398,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
   async function recomputeImage(img, quality) {
     if (quality >= 1) return;
     if (isProtectedImage(img)) return;
+    // Verhindert wiederholtes Skalieren und Neu-Kodieren bei erneutem Senden.
+    if (recomputedSources.get(img) === img.src) return;
 
     const mimeType = getSupportedMimeType(img);
     if (!mimeType) return;
@@ -445,6 +448,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       img.src = mimeType === 'image/jpeg'
         ? canvas.toDataURL(mimeType, jpegQuality)
         : canvas.toDataURL(mimeType);
+      recomputedSources.set(img, img.src);
 
       img.setAttribute('width', String(displayWidth));
       img.setAttribute('height', String(displayHeight));
