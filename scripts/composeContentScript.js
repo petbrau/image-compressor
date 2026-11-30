@@ -5,7 +5,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   const managedImages = new WeakSet();
   const ignoredImages = new WeakSet();
-  const initialImages = new Set(document.querySelectorAll('img'));
+  const initialImages = new WeakSet(document.querySelectorAll('img'));
   const individualProtection = new WeakMap();
   const lockedImageStates = new WeakMap();
   const lockedMutations = new WeakSet();
@@ -36,7 +36,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
   }
 
   function snapshotProtectedImages() {
-    initialImages.forEach(img => {
+    document.querySelectorAll('img').forEach(img => {
+      if (!initialImages.has(img)) return;
       if (protectOriginalImages) ignoredImages.add(img);
       if (isProtectedImage(img)) snapshotLockedImage(img);
     });
