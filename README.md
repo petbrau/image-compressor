@@ -96,9 +96,8 @@ The temporary add-on remains installed until Thunderbird is closed.
 
 Requirements:
 
-- Node.js 22 or newer
+- Node.js 22.2 or newer
 - npm
-- `zip`
 
 1. Open the repository.
 2. Install dependencies:

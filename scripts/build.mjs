@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { createZip } from './zip.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const outputDir = resolve(root, 'distribution');
@@ -14,10 +14,13 @@ if (!existsSync(manifestPath)) {
 }
 
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const packageVersion = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
+if (manifest.version !== packageVersion) {
+  throw new Error(`Version mismatch: manifest.json ${manifest.version}, package.json ${packageVersion}`);
+}
 
 rmSync(outputDir, { recursive: true, force: true });
 mkdirSync(temporaryDir, { recursive: true });
-mkdirSync(resolve(temporaryDir, 'scripts'), { recursive: true });
 
 const runtimeFiles = [
   'manifest.json',
@@ -32,10 +35,7 @@ for (const file of runtimeFiles) {
   cpSync(resolve(root, file), resolve(temporaryDir, file), { recursive: true });
 }
 
-execFileSync('zip', ['-r', xpiFile, '.'], {
-  cwd: temporaryDir,
-  stdio: 'inherit'
-});
+createZip(xpiFile, temporaryDir, runtimeFiles);
 
 const sourceFiles = [
   'manifest.json',
@@ -49,10 +49,7 @@ const sourceFiles = [
   'LICENSE'
 ];
 
-execFileSync('zip', ['-r', sourceZipFile, ...sourceFiles], {
-  cwd: root,
-  stdio: 'inherit'
-});
+createZip(sourceZipFile, root, sourceFiles);
 
 console.log(`Distribution created: ${outputDir} (version ${manifest.version})`);
 console.log(`Temporary installation: ${temporaryDir}`);
