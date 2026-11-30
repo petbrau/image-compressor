@@ -1,5 +1,6 @@
 const COMPOSE_SCRIPT_ID = 'image-compressor-compose-v1';
-const COMPOSE_FILES = ['scripts/composeContentScript.js'];
+const COMPOSE_FILES = ['scripts/shared.js', 'scripts/composeContentScript.js'];
+const { DEFAULT_QUALITY, MIN_QUALITY } = globalThis.imageCompressorShared;
 const MAX_ATTACHMENT_PIXELS = 110000000;
 const MENU_PARENT_ID = 'image-compressor-menu-parent-v1';
 const PROTECTION_MENU_ID = 'image-compressor-protection-v2';
@@ -218,8 +219,8 @@ async function sendPrepareSend(tab) {
   try {
     const settings = await browser.storage.local.get(['quality', 'compressImageAttachments']);
     const quality = typeof settings.quality === 'number'
-      ? Math.min(1, Math.max(0.3, settings.quality))
-      : 0.60;
+      ? Math.min(1, Math.max(MIN_QUALITY, settings.quality))
+      : DEFAULT_QUALITY;
 
     try {
       await registrationPromise;

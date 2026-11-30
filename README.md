@@ -130,6 +130,7 @@ The build script requires no third-party npm package dependencies.
 
 - `scripts/background.js` — menu setup, compose-script registration, pre-send processing, and attachment compression.
 - `scripts/composeContentScript.js` — compose-editor resizing, protection, native-size restoration, and inline-image recomputation.
+- `scripts/shared.js` — constants and helpers shared by the background page, compose editor, and settings page.
 - `ui/` — settings page, options logic, and add-on icons.
 - `_locales/` — localized extension strings.
 - `scripts/build.mjs` — distribution and source archive generation.

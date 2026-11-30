@@ -26,6 +26,7 @@ const runtimeFiles = [
   'manifest.json',
   'scripts/background.js',
   'scripts/composeContentScript.js',
+  'scripts/shared.js',
   'ui',
   '_locales',
   'LICENSE'

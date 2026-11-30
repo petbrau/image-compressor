@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
+const sharedSource = readFileSync(new URL('../scripts/shared.js', import.meta.url), 'utf8');
 const backgroundSource = readFileSync(new URL('../scripts/background.js', import.meta.url), 'utf8');
 
 function createHarness({
@@ -63,7 +64,7 @@ function createHarness({
     }
   };
 
-  const context = runInNewContext(`${backgroundSource}\nglobalThis.__beforeSend = sendPrepareSend;`, {
+  const context = runInNewContext(`${sharedSource}\n${backgroundSource}\nglobalThis.__beforeSend = sendPrepareSend;`, {
     browser,
     console: { warn() {} }
   });

@@ -3,6 +3,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
 } else {
   globalThis.__imageCompressorComposeLoaded = true;
 
+  const { DEFAULT_QUALITY, PRESET_DEFAULTS, PRESET_KEYS, getPresetValue } = globalThis.imageCompressorShared;
+
   const managedImages = new WeakSet();
   const ignoredImages = new WeakSet();
   const initialImages = new WeakSet(document.querySelectorAll('img'));
@@ -86,8 +88,6 @@ if (globalThis.__imageCompressorComposeLoaded) {
   }
 
   const SLIDER_LIMIT = 3000;
-  const PRESET_DEFAULTS = [200, 400, 600, 800, 1000];
-  const PRESET_KEYS = { width: 'imageWidthPresets', height: 'imageHeightPresets' };
   const SIZE_CONTROLS_CSS = `
     :host {
       font: 13px sans-serif;
@@ -118,12 +118,6 @@ if (globalThis.__imageCompressorComposeLoaded) {
     .presets button { min-width: 0; font-size: 10px; font-variant-numeric: tabular-nums; }
     output { grid-area: 2 / 1 / 4 / 3; place-self: center; max-width: 192px; padding: 4px; background: var(--output-bg); color: var(--text-color); text-align: center; overflow-wrap: anywhere; }
   `;
-
-  function getPresetValue(savedValue, index) {
-    return Number.isInteger(savedValue) && savedValue >= 1 && savedValue <= 10000
-      ? savedValue
-      : PRESET_DEFAULTS[index];
-  }
 
   function getSliderBounds(size, viewportSize) {
     const min = Math.min(size, Math.max(1, Math.round(viewportSize * 0.1)));
@@ -551,7 +545,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     if (!message || message.type !== 'prepareSend') return;
 
     closeSizeControls();
-    const quality = typeof message.quality === 'number' ? message.quality : 0.60;
+    const quality = typeof message.quality === 'number' ? message.quality : DEFAULT_QUALITY;
     const images = Array.from(document.images);
     const failures = await Promise.all(images.map(img => recomputeImage(img, quality)));
 

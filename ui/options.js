@@ -23,18 +23,16 @@ function translatePage() {
 
 translatePage();
 
-const presetDefaults = [200, 400, 600, 800, 1000];
-const presetKeys = { width: 'imageWidthPresets', height: 'imageHeightPresets' };
-const presetInputs = Object.fromEntries(Object.keys(presetKeys).map(axis => [
+const { PRESET_KEYS, PRESET_MIN, PRESET_MAX, getPresetValue } = globalThis.imageCompressorShared;
+const presetInputs = Object.fromEntries(Object.keys(PRESET_KEYS).map(axis => [
   axis, Array.from(document.querySelectorAll(`[data-preset="${axis}"]`))
 ]));
 
-browser.storage.local.get(Object.values(presetKeys)).then(data => {
+browser.storage.local.get(Object.values(PRESET_KEYS)).then(data => {
   for (const [axis, inputs] of Object.entries(presetInputs)) {
-    const saved = data[presetKeys[axis]];
+    const saved = data[PRESET_KEYS[axis]];
     inputs.forEach((input, index) => {
-      const value = saved?.[index];
-      input.value = String(Number.isInteger(value) && value >= 1 && value <= 10000 ? value : presetDefaults[index]);
+      input.value = String(getPresetValue(saved?.[index], index));
     });
   }
 }).catch(error => {
@@ -48,13 +46,13 @@ browser.storage.local.get(Object.values(presetKeys)).then(data => {
         const rawValue = input.value.trim();
         const parsedValue = rawValue === '' ? NaN : Number(rawValue);
         const normalizedValue = Number.isFinite(parsedValue)
-          ? Math.min(10000, Math.max(1, Math.round(parsedValue)))
-          : 1;
+          ? Math.min(PRESET_MAX, Math.max(PRESET_MIN, Math.round(parsedValue)))
+          : PRESET_MIN;
 
         input.value = String(normalizedValue);
 
         if (inputs.every(field => field.value !== '' && field.validity.valid)) {
-          browser.storage.local.set({ [presetKeys[axis]]: inputs.map(field => Number(field.value)) });
+          browser.storage.local.set({ [PRESET_KEYS[axis]]: inputs.map(field => Number(field.value)) });
         }
       });
     });

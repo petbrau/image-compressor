@@ -33,7 +33,7 @@
   ],
 
   "background": {
-    "scripts": ["scripts/background.js"]
+    "scripts": ["scripts/shared.js", "scripts/background.js"]
   },
 
   "options_ui": {
