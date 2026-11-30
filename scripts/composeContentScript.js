@@ -85,6 +85,74 @@ if (globalThis.__imageCompressorComposeLoaded) {
     img.style.setProperty('max-height', 'none', 'important');
   }
 
+  const SLIDER_LIMIT = 3000;
+  const PRESET_DEFAULTS = [200, 400, 600, 800, 1000];
+  const PRESET_KEYS = { width: 'imageWidthPresets', height: 'imageHeightPresets' };
+  const SIZE_CONTROLS_CSS = `
+    :host {
+      font: 13px sans-serif;
+      --button-border: #777;
+      --button-bg: #fff;
+      --text-color: #222;
+      --output-bg: rgba(255, 255, 255, 0.9);
+    }
+    @media (prefers-color-scheme: dark) {
+      :host {
+        --button-border: #999;
+        --button-bg: #2b2b2b;
+        --text-color: #eee;
+        --output-bg: rgba(32, 32, 32, 0.9);
+      }
+    }
+    .controls { display: grid; grid-template: 32px 24px 164px / 200px 48px 32px; }
+    input { margin: 0; accent-color: #2563a6; cursor: pointer; pointer-events: auto; }
+    .width { width: 100%; height: 32px; grid-area: 1 / 1 / 2 / 3; }
+    .height { width: 32px; height: 188px; grid-area: 2 / 3 / 4 / 4; writing-mode: vertical-lr; direction: rtl; }
+    button { padding: 0; border: 1px solid var(--button-border); background: var(--button-bg); color: var(--text-color); cursor: pointer; pointer-events: auto; }
+    .lock { grid-area: 1 / 3; width: 32px; height: 32px; border: 0; background: transparent; font-size: 18px; }
+    .undo { grid-area: 2 / 2; margin: 0 2px; font-size: 18px; line-height: 1; }
+    .undo:disabled { opacity: 0.5; cursor: default; }
+    .presets { display: grid; gap: 2px; pointer-events: auto; }
+    .width-presets { grid-area: 2 / 1; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .height-presets { grid-area: 3 / 2; grid-template-rows: repeat(5, minmax(0, 1fr)); padding: 2px; }
+    .presets button { min-width: 0; font-size: 10px; font-variant-numeric: tabular-nums; }
+    output { grid-area: 2 / 1 / 4 / 3; place-self: center; max-width: 192px; padding: 4px; background: var(--output-bg); color: var(--text-color); text-align: center; overflow-wrap: anywhere; }
+  `;
+
+  function getPresetValue(savedValue, index) {
+    return Number.isInteger(savedValue) && savedValue >= 1 && savedValue <= 10000
+      ? savedValue
+      : PRESET_DEFAULTS[index];
+  }
+
+  function getSliderBounds(size, viewportSize) {
+    const min = Math.min(size, Math.max(1, Math.round(viewportSize * 0.1)));
+    return {
+      min: min > SLIDER_LIMIT ? 10 : min,
+      max: Math.min(SLIDER_LIMIT, Math.max(size, Math.round(viewportSize * 1.2)))
+    };
+  }
+
+  function createControlsHost() {
+    const host = document.createElement('div');
+    host.contentEditable = 'false';
+    host.style.cssText = 'position:fixed;top:0;right:0;z-index:2147483647;width:280px;height:220px;pointer-events:none;';
+    const shadow = host.attachShadow({ mode: 'closed' });
+    const style = document.createElement('style');
+    style.textContent = SIZE_CONTROLS_CSS;
+    shadow.append(style);
+    return { host, shadow };
+  }
+
+  function createButton(className, label) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    if (className) button.className = className;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    return button;
+  }
+
   function showSizeControls(img) {
     closeSizeControls();
     if (!img.isConnected || isProtectedImage(img)) return;
@@ -96,30 +164,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const initialHeight = height;
     let ratio = width / height;
     let locked = true;
-    const sliderLimit = 3000;
-    const presetDefaults = [200, 400, 600, 800, 1000];
-    const presetKeys = { width: 'imageWidthPresets', height: 'imageHeightPresets' };
-    const host = document.createElement('div');
-    host.contentEditable = 'false';
-    host.style.cssText = 'position:fixed;top:0;right:0;z-index:2147483647;width:280px;height:220px;pointer-events:none;';
-    const shadow = host.attachShadow({ mode: 'closed' });
-    const style = document.createElement('style');
-    style.textContent = `
-      :host { font: 13px sans-serif; }
-      .controls { display: grid; grid-template: 32px 24px 164px / 200px 48px 32px; }
-      input { margin: 0; accent-color: #2563a6; cursor: pointer; pointer-events: auto; }
-      .width { width: 100%; height: 32px; grid-area: 1 / 1 / 2 / 3; }
-      .height { width: 32px; height: 188px; grid-area: 2 / 3 / 4 / 4; writing-mode: vertical-lr; direction: rtl; }
-      button { padding: 0; border: 1px solid #777; background: #fff; color: #222; cursor: pointer; pointer-events: auto; }
-      .lock { grid-area: 1 / 3; width: 32px; height: 32px; border: 0; background: transparent; font-size: 18px; }
-      .undo { grid-area: 2 / 2; margin: 0 2px; font-size: 18px; line-height: 1; }
-      .undo:disabled { opacity: 0.5; cursor: default; }
-      .presets { display: grid; gap: 2px; pointer-events: auto; }
-      .width-presets { grid-area: 2 / 1; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-      .height-presets { grid-area: 3 / 2; grid-template-rows: repeat(5, minmax(0, 1fr)); padding: 2px; }
-      .presets button { min-width: 0; font-size: 10px; font-variant-numeric: tabular-nums; }
-      output { grid-area: 2 / 1 / 4 / 3; place-self: center; max-width: 192px; padding: 4px; background: rgba(255, 255, 255, 0.9); color: #222; text-align: center; overflow-wrap: anywhere; }
-    `;
+    const { host, shadow } = createControlsHost();
     const controls = document.createElement('div');
     controls.className = 'controls';
     const widthSlider = document.createElement('input');
@@ -128,25 +173,21 @@ if (globalThis.__imageCompressorComposeLoaded) {
     widthSlider.className = 'width';
     heightSlider.className = 'height';
     const updateSliderRanges = () => {
-      const widthMin = Math.min(width, Math.max(1, Math.round(window.innerWidth * 0.1)));
-      const heightMin = Math.min(height, Math.max(1, Math.round(window.innerHeight * 0.1)));
-      widthSlider.min = String(widthMin > sliderLimit ? 10 : widthMin);
-      widthSlider.max = String(Math.min(sliderLimit, Math.max(width, Math.round(window.innerWidth * 1.2))));
-      heightSlider.min = String(heightMin > sliderLimit ? 10 : heightMin);
-      heightSlider.max = String(Math.min(sliderLimit, Math.max(height, Math.round(window.innerHeight * 1.2))));
+      const widthBounds = getSliderBounds(width, window.innerWidth);
+      const heightBounds = getSliderBounds(height, window.innerHeight);
+      widthSlider.min = String(widthBounds.min);
+      widthSlider.max = String(widthBounds.max);
+      heightSlider.min = String(heightBounds.min);
+      heightSlider.max = String(heightBounds.max);
       widthSlider.value = String(width);
       heightSlider.value = String(height);
     };
     updateSliderRanges();
     widthSlider.setAttribute('aria-label', browser.i18n.getMessage('imageWidth'));
     heightSlider.setAttribute('aria-label', browser.i18n.getMessage('imageHeight'));
-    const lockButton = document.createElement('button');
-    lockButton.type = 'button';
-    lockButton.className = 'lock';
+    const lockButton = createButton('lock', browser.i18n.getMessage('lockAspectRatio'));
     const updateLock = () => {
       lockButton.textContent = locked ? '\uD83D\uDD12' : '\uD83D\uDD13';
-      lockButton.title = browser.i18n.getMessage('lockAspectRatio');
-      lockButton.setAttribute('aria-label', lockButton.title);
       lockButton.setAttribute('aria-pressed', String(locked));
     };
     updateLock();
@@ -156,12 +197,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
       updateLock();
     });
     const sizeDisplay = document.createElement('output');
-    const undoButton = document.createElement('button');
-    undoButton.type = 'button';
-    undoButton.className = 'undo';
+    const undoButton = createButton('undo', browser.i18n.getMessage('undoImageSize'));
     undoButton.textContent = '\u21b6';
-    undoButton.title = browser.i18n.getMessage('undoImageSize');
-    undoButton.setAttribute('aria-label', undoButton.title);
     const updateSizeDisplay = () => {
       sizeDisplay.textContent = `${width} x ${height} px`;
       undoButton.disabled = width === initialWidth && height === initialHeight;
@@ -206,37 +243,32 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const renderPresets = (axis, values) => {
       const container = axis === 'width' ? widthPresets : heightPresets;
       container.replaceChildren();
-      const presetIndexes = presetDefaults.map((_, index) => index);
+      const presetIndexes = PRESET_DEFAULTS.map((_, index) => index);
       if (axis === 'height') presetIndexes.reverse();
       presetIndexes.forEach(index => {
-        const defaultValue = presetDefaults[index];
-        const savedValue = values?.[index];
-        const value = Number.isInteger(savedValue) && savedValue >= 1 && savedValue <= 10000
-          ? savedValue : defaultValue;
-        const button = document.createElement('button');
-        button.type = 'button';
+        const value = getPresetValue(values?.[index], index);
+        const label = `${browser.i18n.getMessage(axis === 'width' ? 'imageWidth' : 'imageHeight')}: ${value} px`;
+        const button = createButton('', label);
         button.textContent = String(value);
-        button.title = `${browser.i18n.getMessage(axis === 'width' ? 'imageWidth' : 'imageHeight')}: ${value} px`;
-        button.setAttribute('aria-label', button.title);
         button.addEventListener('click', () => updateSize(axis === 'width', value));
         container.append(button);
       });
     };
     renderPresets('width');
     renderPresets('height');
-    browser.storage.local.get(Object.values(presetKeys)).then(data => {
+    browser.storage.local.get(Object.values(PRESET_KEYS)).then(data => {
       if (!host.isConnected) return;
-      for (const [axis, key] of Object.entries(presetKeys)) renderPresets(axis, data[key]);
+      for (const [axis, key] of Object.entries(PRESET_KEYS)) renderPresets(axis, data[key]);
     }).catch(() => {});
     const onPresetChange = (changes, areaName) => {
       if (areaName !== 'local') return;
-      for (const [axis, key] of Object.entries(presetKeys)) {
+      for (const [axis, key] of Object.entries(PRESET_KEYS)) {
         if (changes[key]) renderPresets(axis, changes[key].newValue);
       }
     };
     browser.storage.onChanged.addListener(onPresetChange);
     controls.append(widthSlider, heightSlider, lockButton, undoButton, sizeDisplay, widthPresets, heightPresets);
-    shadow.append(style, controls);
+    shadow.append(controls);
     const onOutsidePointer = event => {
       if (!event.composedPath().includes(host)) closeSizeControls();
     };
