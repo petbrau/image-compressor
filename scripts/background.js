@@ -5,6 +5,11 @@ const MENU_PARENT_ID = 'image-compressor-menu-parent-v1';
 const PROTECTION_MENU_ID = 'image-compressor-protection-v2';
 const SIZE_CONTROLS_MENU_ID = 'image-compressor-size-controls-v1';
 const NATIVE_SIZE_MENU_ID = 'image-compressor-native-size-v2';
+const MENU_MESSAGE_TYPES = {
+  [PROTECTION_MENU_ID]: 'toggleContextImageProtection',
+  [SIZE_CONTROLS_MENU_ID]: 'showContextImageSizeControls',
+  [NATIVE_SIZE_MENU_ID]: 'restoreContextImageNativeSize'
+};
 
 const contextMenusReady = (async () => {
   await browser.menus.removeAll();
@@ -38,6 +43,16 @@ const contextMenusReady = (async () => {
   });
 })();
 
+async function hideAllMenus() {
+  await Promise.all([
+    MENU_PARENT_ID,
+    SIZE_CONTROLS_MENU_ID,
+    PROTECTION_MENU_ID,
+    NATIVE_SIZE_MENU_ID
+  ].map(id => browser.menus.update(id, { visible: false })));
+  await browser.menus.refresh();
+}
+
 browser.menus.onShown.addListener(async (info, tab) => {
   await contextMenusReady;
   if (!Number.isInteger(tab?.id)) return;
@@ -48,11 +63,7 @@ browser.menus.onShown.addListener(async (info, tab) => {
   });
   const isComposeTab = composeTabs.some(composeTab => composeTab.id === tab.id);
   if (!isComposeTab) {
-    await browser.menus.update(MENU_PARENT_ID, { visible: false });
-    await browser.menus.update(SIZE_CONTROLS_MENU_ID, { visible: false });
-    await browser.menus.update(PROTECTION_MENU_ID, { visible: false });
-    await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: false });
-    await browser.menus.refresh();
+    await hideAllMenus();
     return;
   }
 
@@ -74,11 +85,7 @@ browser.menus.onShown.addListener(async (info, tab) => {
     await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: true, enabled: shouldRestoreNativeSize });
     await browser.menus.refresh();
   } catch {
-    await browser.menus.update(MENU_PARENT_ID, { visible: false });
-    await browser.menus.update(SIZE_CONTROLS_MENU_ID, { visible: false });
-    await browser.menus.update(PROTECTION_MENU_ID, { visible: false });
-    await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: false });
-    await browser.menus.refresh();
+    await hideAllMenus();
   }
 });
 
@@ -86,13 +93,7 @@ browser.menus.onClicked.addListener(async (info, tab) => {
   await contextMenusReady;
   if (!Number.isInteger(tab?.id)) return;
 
-  const messageType = info.menuItemId === PROTECTION_MENU_ID
-    ? 'toggleContextImageProtection'
-    : info.menuItemId === SIZE_CONTROLS_MENU_ID
-      ? 'showContextImageSizeControls'
-      : info.menuItemId === NATIVE_SIZE_MENU_ID
-        ? 'restoreContextImageNativeSize'
-        : null;
+  const messageType = MENU_MESSAGE_TYPES[info.menuItemId];
   if (!messageType) return;
 
   try {
