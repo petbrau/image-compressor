@@ -197,7 +197,10 @@ async function registerComposeScript() {
   }
 }
 
-const registrationPromise = registerComposeScript();
+// A failed registration is non-fatal: sending injects the script explicitly.
+const registrationPromise = registerComposeScript().catch(error => {
+  console.warn('Compose script registration failed:', error);
+});
 
 async function injectComposeTab(tabId) {
   if (!Number.isInteger(tabId)) return;
@@ -222,16 +225,8 @@ async function sendPrepareSend(tab) {
       ? Math.min(1, Math.max(MIN_QUALITY, settings.quality))
       : DEFAULT_QUALITY;
 
-    try {
-      await registrationPromise;
-      await injectComposeTab(tab.id);
-    } catch (error) {
-      console.warn('Compose script registration or injection failed; retrying injection:', error);
-      await browser.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: COMPOSE_FILES
-      });
-    }
+    await registrationPromise;
+    await injectComposeTab(tab.id);
 
     const inlineResult = await browser.tabs.sendMessage(tab.id, {
       type: 'prepareSend',
