@@ -8,7 +8,6 @@ if (globalThis.__imageCompressorComposeLoaded) {
   const initialImages = new WeakSet(document.querySelectorAll('img'));
   const individualProtection = new WeakMap();
   const lockedImageStates = new WeakMap();
-  const lockedMutations = new WeakSet();
   const recomputedSources = new WeakMap();
   let contextMenuImage = null;
   let closeSizeControls = () => {};
@@ -309,9 +308,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   function restoreLockedImage(img) {
     const state = lockedImageStates.get(img);
-    if (!state || lockedMutations.has(img)) return;
-
-    lockedMutations.add(img);
+    if (!state) return;
 
     if (state.width === null) img.removeAttribute('width');
     else img.setAttribute('width', state.width);
@@ -323,7 +320,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
     img.style.maxWidth = state.styleMaxWidth;
     img.style.maxHeight = state.styleMaxHeight;
 
-    queueMicrotask(() => lockedMutations.delete(img));
+    // Discard the records caused by the restore itself to avoid a restore loop.
+    observer.takeRecords();
   }
 
   const observer = new MutationObserver(mutations => {
@@ -512,10 +510,8 @@ if (globalThis.__imageCompressorComposeLoaded) {
           if (!loaded || !img.isConnected) return { ready: true };
         }
 
-        lockedMutations.add(img);
         applyFixedSize(img, img.naturalWidth, img.naturalHeight);
         managedImages.add(img);
-        queueMicrotask(() => lockedMutations.delete(img));
       }
       return { ready: true };
     }
