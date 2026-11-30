@@ -3,6 +3,7 @@
   "version": "1.0.2",
   "private": true,
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
   }
 }

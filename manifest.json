@@ -28,8 +28,8 @@
     "compose",
     "menus",
     "storage",
-    "tabs",
-    "scripting"
+    "scripting",
+    "notifications"
   ],
 
   "background": {

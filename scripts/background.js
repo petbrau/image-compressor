@@ -1,6 +1,6 @@
 const COMPOSE_SCRIPT_ID = 'image-compressor-compose-v1';
 const COMPOSE_FILES = ['scripts/composeContentScript.js'];
-const MAX_ATTACHMENT_PIXELS = 40000000;
+const MAX_ATTACHMENT_PIXELS = 12000000;
 const MENU_PARENT_ID = 'image-compressor-menu-parent-v1';
 const PROTECTION_MENU_ID = 'image-compressor-protection-v2';
 const SIZE_CONTROLS_MENU_ID = 'image-compressor-size-controls-v1';
@@ -128,7 +128,7 @@ async function compressImageAttachment(tabId, attachment, quality) {
 
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
     const context = canvas.getContext('2d');
-    if (!context) return;
+    if (!context) return true;
 
     context.drawImage(bitmap, 0, 0);
     const blob = await canvas.convertToBlob({
@@ -147,6 +147,7 @@ async function compressImageAttachment(tabId, attachment, quality) {
     });
   } catch (error) {
     console.warn(`Image attachment could not be compressed: ${name}`, error);
+    return true;
   } finally {
     bitmap?.close();
   }
@@ -155,11 +156,27 @@ async function compressImageAttachment(tabId, attachment, quality) {
 async function compressImageAttachments(tabId, quality) {
   try {
     const attachments = await browser.compose.listAttachments(tabId);
+    let failed = false;
     for (const attachment of attachments) {
-      await compressImageAttachment(tabId, attachment, quality);
+      if (await compressImageAttachment(tabId, attachment, quality)) failed = true;
     }
+    return failed;
   } catch (error) {
     console.warn('Image attachments could not be processed:', error);
+    return true;
+  }
+}
+
+async function notifySendProcessingWarning(tabId) {
+  try {
+    await browser.notifications.create(`image-compressor-warning-${tabId}`, {
+      type: 'basic',
+      iconUrl: browser.runtime.getURL('ui/icons/icon-96.png'),
+      title: browser.i18n.getMessage('sendProcessingWarningTitle'),
+      message: browser.i18n.getMessage('sendProcessingWarningMessage')
+    });
+  } catch (error) {
+    console.warn('Image processing warning could not be displayed:', error);
   }
 }
 
@@ -196,61 +213,42 @@ async function sendPrepareSend(tab) {
   if (!Number.isInteger(tab?.id)) return { cancel: false };
 
   try {
-    await registrationPromise;
-
-    await injectComposeTab(tab.id);
     const settings = await browser.storage.local.get(['quality', 'compressImageAttachments']);
     const quality = typeof settings.quality === 'number'
       ? Math.min(1, Math.max(0.3, settings.quality))
       : 0.60;
 
-    await browser.tabs.sendMessage(tab.id, {
-      type: 'prepareSend',
-      quality
-    });
-    if (settings.compressImageAttachments === true) {
-      await compressImageAttachments(tab.id, quality);
-    }
-    
-    const details = await browser.compose.getComposeDetails(tab.id);
-    if (details?.isPlainText === false && typeof details.body === 'string') {
-      await browser.compose.setComposeDetails(tab.id, { body: details.body });
-
-      return {
-        cancel: false,
-        details: { body: details.body }
-      };
-    }
-  } catch (error) {
-    console.warn('Pre-send image recomputation failed:', error);
-
     try {
+      await registrationPromise;
+      await injectComposeTab(tab.id);
+    } catch (error) {
+      console.warn('Compose script registration or injection failed; retrying injection:', error);
       await browser.scripting.executeScript({
         target: { tabId: tab.id },
         files: COMPOSE_FILES
       });
-      const settings = await browser.storage.local.get(['quality', 'compressImageAttachments']);
-      const quality = typeof settings.quality === 'number'
-        ? Math.min(1, Math.max(0.3, settings.quality))
-        : 0.60;
-
-      await browser.tabs.sendMessage(tab.id, { type: 'prepareSend', quality });
-      if (settings.compressImageAttachments === true) {
-        await compressImageAttachments(tab.id, quality);
-      }
-
-      const details = await browser.compose.getComposeDetails(tab.id);
-      if (details?.isPlainText === false && typeof details.body === 'string') {
-        await browser.compose.setComposeDetails(tab.id, { body: details.body });
-
-        return {
-          cancel: false,
-          details: { body: details.body }
-        };
-      }
-    } catch (retryError) {
-      console.warn('Compose pre-send retry failed:', retryError);
     }
+
+    const inlineResult = await browser.tabs.sendMessage(tab.id, {
+      type: 'prepareSend',
+      quality
+    });
+    let processingFailed = inlineResult?.failed === true;
+    if (settings.compressImageAttachments === true) {
+      processingFailed = await compressImageAttachments(tab.id, quality) || processingFailed;
+    }
+
+    const details = await browser.compose.getComposeDetails(tab.id);
+    const result = { cancel: false };
+    if (details?.isPlainText === false && typeof details.body === 'string') {
+      await browser.compose.setComposeDetails(tab.id, { body: details.body });
+      result.details = { body: details.body };
+    }
+    if (processingFailed) await notifySendProcessingWarning(tab.id);
+    return result;
+  } catch (error) {
+    console.warn('Pre-send image recomputation failed:', error);
+    await notifySendProcessingWarning(tab.id);
   }
 
   return { cancel: false };

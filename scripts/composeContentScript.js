@@ -5,6 +5,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   const managedImages = new WeakSet();
   const ignoredImages = new WeakSet();
+  const initialImages = new Set(document.querySelectorAll('img'));
   const individualProtection = new WeakMap();
   const lockedImageStates = new WeakMap();
   const lockedMutations = new WeakSet();
@@ -34,7 +35,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
   }
 
   function snapshotProtectedImages() {
-    document.querySelectorAll('img').forEach(img => {
+    initialImages.forEach(img => {
       if (protectOriginalImages) ignoredImages.add(img);
       if (isProtectedImage(img)) snapshotLockedImage(img);
     });
@@ -335,6 +336,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
   if (document.body) {
     initializationPromise.then(() => {
+      document.querySelectorAll('img').forEach(processImage);
       observer.observe(document.body, {
         attributes: true,
         attributeFilter: ['width', 'height', 'style'],
@@ -401,7 +403,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
 
     if (!(img.complete && img.naturalWidth > 0)) {
       const loaded = await waitForImageLoad(img);
-      if (!loaded) return;
+      if (!loaded) return true;
     }
 
     const originalWidth = img.naturalWidth;
@@ -432,7 +434,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       canvas.height = targetHeight;
 
       const context = canvas.getContext('2d');
-      if (!context) return;
+      if (!context) return true;
 
       context.drawImage(img, 0, 0, targetWidth, targetHeight);
 
@@ -452,6 +454,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       img.style.setProperty('max-height', 'none', 'important');
     } catch (error) {
       console.warn('Image could not be recomputed before sending:', error);
+      return true;
     }
   }
 
@@ -512,9 +515,9 @@ if (globalThis.__imageCompressorComposeLoaded) {
     closeSizeControls();
     const quality = typeof message.quality === 'number' ? message.quality : 0.60;
     const images = Array.from(document.images);
-    await Promise.all(images.map(img => recomputeImage(img, quality)));
+    const failures = await Promise.all(images.map(img => recomputeImage(img, quality)));
 
-    return { ready: true };
+    return { ready: true, failed: failures.some(Boolean) };
   });
 
   browser.storage.onChanged.addListener((changes, areaName) => {

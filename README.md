@@ -12,6 +12,7 @@ The add-on can also recompress JPEG and PNG file attachments before sending, rep
 - Preserves proportional width and height and the configured visible display size.
 - Offers configurable recomputation from 30% through 100%.
 - Optionally recompresses JPEG and PNG attachments before sending.
+- Shows a desktop notification if any requested image processing fails; the message is still sent.
 - Protects images in signatures, quoted replies, and forwarded message content.
 - Includes image context-menu actions to toggle compression protection, restore native size, and adjust image dimensions.
 - Uses Thunderbird Manifest V3 and works with Thunderbird 128 or newer.
@@ -45,15 +46,15 @@ The displayed dimensions of the image remain unchanged. This setting does not au
 
 ### Image attachment compression
 
-When **Compress image attachments** is enabled, JPEG and PNG file attachments are re-encoded at their original pixel dimensions before sending:
+When **Compress image attachments** is enabled, JPEG and PNG file attachments are re-encoded without intentional resizing before sending:
 
 - At 100% quality, attachment recompression is disabled.
 - The attachment is replaced only when the re-encoded file is smaller.
-- Pixel dimensions do not change.
-- Metadata such as EXIF is removed.
+- Attachments larger than 12 megapixels are skipped to limit memory use.
+- EXIF orientation is applied to the image pixels before metadata is removed; stored width and height may therefore swap for rotated images.
+- Metadata, including EXIF, is removed after decoding.
 - GIF, WebP, and other attachment formats are left unchanged.
-- Attachments larger than 40 megapixels are skipped.
-- PNG attachments are re-encoded without changing their dimensions.
+- PNG attachments are re-encoded without intentional resizing; orientation metadata may still swap the stored width and height.
 
 Inline images in signatures, quotations, forwarded content, and images covered by protection settings remain unchanged.
 
@@ -112,6 +113,12 @@ Requirements:
    npm run build
    ```
 
+4. Run the pre-send regression tests:
+
+   ```sh
+   npm test
+   ```
+
 Every build recreates `distribution/` and generates:
 
 - `distribution/image-compressor.xpi` — the installable Thunderbird add-on.
@@ -127,6 +134,7 @@ The build script requires no third-party npm package dependencies.
 - `ui/` — settings page, options logic, and add-on icons.
 - `_locales/` — localized extension strings.
 - `scripts/build.mjs` — distribution and source archive generation.
+- `tests/` — mocked Thunderbird API tests for pre-send processing.
 
 ## License
 

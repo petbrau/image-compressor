@@ -42,6 +42,7 @@ const sourceFiles = [
   'package.json',
   'package-lock.json',
   'scripts',
+  'tests',
   'ui',
   '_locales',
   'README.md',
