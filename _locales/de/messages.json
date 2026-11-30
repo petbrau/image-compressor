@@ -6,7 +6,7 @@
   "qualityLabel": { "message": "JPEG-Kompressionsqualität" },
   "qualityDescription": { "message": "Steuert vor dem Senden die Auflösung zwischen angezeigter Wunschgröße und Originalgröße." },
   "compressImageAttachmentsLabel": { "message": "Bildanhänge komprimieren" },
-  "compressImageAttachmentsDescription": { "message": "JPEG- und PNG-Bildanhänge vor dem Senden neu kodieren. Eine Datei wird nur ersetzt, wenn sie dadurch kleiner wird. Anhänge über 12 Megapixel werden übersprungen; EXIF-Ausrichtung kann in die Pixel übernommen werden, wodurch sich Breite und Höhe vertauschen können. Metadaten werden entfernt." },
+  "compressImageAttachmentsDescription": { "message": "JPEG- und PNG-Bildanhänge vor dem Senden neu kodieren. Eine Datei wird nur ersetzt, wenn sie dadurch kleiner wird. Anhänge über 110 Megapixel werden übersprungen; EXIF-Ausrichtung kann in die Pixel übernommen werden, wodurch sich Breite und Höhe vertauschen können. Metadaten werden entfernt." },
   "sendProcessingWarningTitle": { "message": "Bildoptimierung unvollständig" },
   "sendProcessingWarningMessage": { "message": "Die Nachricht wird gesendet, aber ein Teil der Bildoptimierung ist fehlgeschlagen. Prüfe bei Bedarf die gesendete Nachricht." },
   "loadError": { "message": "Die Einstellung konnte nicht geladen werden." },

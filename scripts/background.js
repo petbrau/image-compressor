@@ -1,6 +1,6 @@
 const COMPOSE_SCRIPT_ID = 'image-compressor-compose-v1';
 const COMPOSE_FILES = ['scripts/composeContentScript.js'];
-const MAX_ATTACHMENT_PIXELS = 12000000;
+const MAX_ATTACHMENT_PIXELS = 110000000;
 const MENU_PARENT_ID = 'image-compressor-menu-parent-v1';
 const PROTECTION_MENU_ID = 'image-compressor-protection-v2';
 const SIZE_CONTROLS_MENU_ID = 'image-compressor-size-controls-v1';

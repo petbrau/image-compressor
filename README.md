@@ -50,7 +50,7 @@ When **Compress image attachments** is enabled, JPEG and PNG file attachments ar
 
 - At 100% quality, attachment recompression is disabled.
 - The attachment is replaced only when the re-encoded file is smaller.
-- Attachments larger than 12 megapixels are skipped to limit memory use.
+- Attachments larger than 110 megapixels are skipped to limit memory use.
 - EXIF orientation is applied to the image pixels before metadata is removed; stored width and height may therefore swap for rotated images.
 - Metadata, including EXIF, is removed after decoding.
 - GIF, WebP, and other attachment formats are left unchanged.
