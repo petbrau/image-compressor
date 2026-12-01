@@ -423,19 +423,33 @@ if (globalThis.__imageCompressorComposeLoaded) {
     });
   }
 
-  // Returns true when processing failed.
-  async function recomputeImage(img, quality) {
-    if (quality >= 1) return false;
-    if (isProtectedImage(img)) return false;
+  function getImageLabel(img, index) {
+    if (img.alt.trim()) return img.alt.trim();
+    const source = img.currentSrc || img.src || '';
+    if (source.startsWith('cid:')) return source.slice(4) || `Inline image ${index + 1}`;
+    try {
+      const url = new URL(source, document.baseURI);
+      if (url.protocol !== 'data:' && url.protocol !== 'blob:') {
+        const name = decodeURIComponent(url.pathname.split('/').pop() || '');
+        if (name) return name;
+      }
+    } catch {}
+    return `Inline image ${index + 1}`;
+  }
+
+  async function recomputeImage(img, quality, index) {
+    if (quality >= 1) return null;
+    if (isProtectedImage(img)) return null;
     // Do not scale and re-encode again when sending is retried.
-    if (recomputedSources.get(img) === img.src) return false;
+    if (recomputedSources.get(img) === img.src) return null;
 
     const mimeType = getSupportedMimeType(img);
-    if (!mimeType) return false;
+    if (!mimeType) return null;
+    const file = getImageLabel(img, index);
 
     if (!(img.complete && img.naturalWidth > 0)) {
       const loaded = await waitForImageLoad(img);
-      if (!loaded) return true;
+      if (!loaded) return { file, reason: 'processingReasonImageLoadFailed' };
     }
 
     const originalWidth = img.naturalWidth;
@@ -446,7 +460,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const displayWidth = Math.round(attributeWidth > 0 ? attributeWidth : rect.width);
     const displayHeight = Math.round(attributeHeight > 0 ? attributeHeight : rect.height);
 
-    if (!originalWidth || !originalHeight || !displayWidth || !displayHeight) return false;
+    if (!originalWidth || !originalHeight || !displayWidth || !displayHeight) return null;
 
     const pixelProgress = quality <= 0.5
       ? 0
@@ -458,7 +472,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
     const targetWidth = Math.max(1, Math.round(originalWidth * pixelScale));
     const targetHeight = Math.max(1, Math.round(originalHeight * pixelScale));
 
-    if (targetWidth >= originalWidth && targetHeight >= originalHeight) return false;
+    if (targetWidth >= originalWidth && targetHeight >= originalHeight) return null;
 
     try {
       const canvas = document.createElement('canvas');
@@ -466,7 +480,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       canvas.height = targetHeight;
 
       const context = canvas.getContext('2d');
-      if (!context) return true;
+      if (!context) return { file, reason: 'processingReasonCanvasUnavailable' };
 
       context.drawImage(img, 0, 0, targetWidth, targetHeight);
 
@@ -485,10 +499,14 @@ if (globalThis.__imageCompressorComposeLoaded) {
       img.style.removeProperty('height');
       img.style.setProperty('max-width', 'none', 'important');
       img.style.setProperty('max-height', 'none', 'important');
-      return false;
+      return null;
     } catch (error) {
       console.warn('Image could not be recomputed before sending:', error);
-      return true;
+      return {
+        file,
+        reason: 'processingReasonProcessingFailed',
+        detail: String(error?.message || error)
+      };
     }
   }
 
@@ -547,9 +565,10 @@ if (globalThis.__imageCompressorComposeLoaded) {
     closeSizeControls();
     const quality = typeof message.quality === 'number' ? message.quality : DEFAULT_QUALITY;
     const images = Array.from(document.images);
-    const failures = await Promise.all(images.map(img => recomputeImage(img, quality)));
+    const failures = (await Promise.all(images.map((img, index) => recomputeImage(img, quality, index))))
+      .filter(Boolean);
 
-    return { ready: true, failed: failures.includes(true) };
+    return { ready: true, failures };
   });
 
   browser.storage.onChanged.addListener((changes, areaName) => {
