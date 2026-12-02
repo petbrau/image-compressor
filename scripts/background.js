@@ -236,7 +236,7 @@ async function sendPrepareSend(tab) {
   const issues = [];
   try {
     const settings = await browser.storage.local.get(['quality', 'compressImageAttachments']);
-    const quality = typeof settings.quality === 'number'
+    const quality = Number.isFinite(settings.quality)
       ? Math.min(1, Math.max(MIN_QUALITY, settings.quality))
       : DEFAULT_QUALITY;
 

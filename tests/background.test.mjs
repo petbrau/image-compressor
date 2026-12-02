@@ -100,6 +100,15 @@ test('pre-send processes inline images once on the successful path', async () =>
   assert.equal(harness.calls.notifications.length, 0);
 });
 
+test('invalid saved quality falls back to the default', async () => {
+  for (const quality of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    const harness = createHarness({ settings: { quality } });
+    await harness.onBeforeSend({ id: 16 });
+
+    assert.equal(harness.calls.messages[0].message.quality, 0.6);
+  }
+});
+
 test('late compose failure does not repeat image processing and notifies the user', async () => {
   const harness = createHarness({
     getComposeDetails: async () => {
