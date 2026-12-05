@@ -5,8 +5,6 @@ import { createZip } from './zip.mjs';
 const root = resolve(import.meta.dirname, '..');
 const outputDir = resolve(root, 'distribution');
 const temporaryDir = resolve(outputDir, 'temporary');
-const xpiFile = resolve(outputDir, 'image-compressor.xpi');
-const sourceZipFile = resolve(outputDir, 'image-compressor-source.zip');
 
 const manifestPath = resolve(root, 'manifest.json');
 if (!existsSync(manifestPath)) {
@@ -14,10 +12,14 @@ if (!existsSync(manifestPath)) {
 }
 
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-const packageVersion = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
+const packageJson = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+const packageVersion = packageJson.version;
 if (manifest.version !== packageVersion) {
   throw new Error(`Version mismatch: manifest.json ${manifest.version}, package.json ${packageVersion}`);
 }
+
+const xpiFile = resolve(outputDir, `${packageJson.name}-${packageVersion}-tb.xpi`);
+const sourceZipFile = resolve(outputDir, `source_files_${packageVersion}.zip`);
 
 rmSync(outputDir, { recursive: true, force: true });
 mkdirSync(temporaryDir, { recursive: true });

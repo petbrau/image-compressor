@@ -83,7 +83,7 @@ For permanent installation:
 
 1. Open **Add-ons and Themes** in Thunderbird.
 2. Select **Install Add-on From File** from the gear menu.
-3. Choose `distribution/image-compressor.xpi`.
+3. Choose `distribution/image-compressor-<version>-tb.xpi`.
 
 For temporary development installation:
 
@@ -121,8 +121,8 @@ Requirements:
 
 Every build recreates `distribution/` and generates:
 
-- `distribution/image-compressor.xpi` — the installable Thunderbird add-on.
-- `distribution/image-compressor-source.zip` — a source archive for distribution.
+- `distribution/<package-name>-<version>-tb.xpi` — the installable Thunderbird add-on.
+- `distribution/source_files_<version>.zip` — a source archive for distribution.
 - `distribution/temporary/` — a temporary-installation copy of the add-on.
 
 The build script requires no third-party npm package dependencies.
