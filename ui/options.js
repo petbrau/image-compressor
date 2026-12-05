@@ -2,7 +2,7 @@ const qInput = document.querySelector('#quality');
 const qSpan = document.querySelector('#qVal');
 const compressImageAttachmentsInput = document.querySelector('#compressImageAttachments');
 const protectInput = document.querySelector('#protectOriginalImages');
-const backButton = document.querySelector('#settings-back');
+const backButtons = document.querySelectorAll('.back-button');
 
 browser.runtime.sendMessage({ type: 'registerSettingsTab' }).catch(error => {
   console.warn('Settings tab could not be registered:', error);
@@ -12,7 +12,7 @@ const returnTabIdParam = new URLSearchParams(location.search).get('returnTabId')
 const returnTabId = returnTabIdParam === null ? NaN : Number(returnTabIdParam);
 const returnWindowIdParam = new URLSearchParams(location.search).get('returnWindowId');
 const returnWindowId = returnWindowIdParam === null ? NaN : Number(returnWindowIdParam);
-backButton.addEventListener('click', async () => {
+async function returnToPreviousTab() {
   try {
     if (Number.isInteger(returnTabId) && returnTabId >= 0) {
       const returned = await browser.runtime.sendMessage({ type: 'returnFromSettings' });
@@ -34,7 +34,9 @@ backButton.addEventListener('click', async () => {
   } catch (error) {
     console.warn('The previous page could not be opened:', error);
   }
-});
+}
+
+backButtons.forEach(button => button.addEventListener('click', returnToPreviousTab));
 
 function translatePage() {
   document.querySelectorAll('[data-i18n]').forEach(element => {

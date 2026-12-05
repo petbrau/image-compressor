@@ -34,6 +34,8 @@
     }
 
     .back-button {
+      order: 1;
+      margin-left: auto;
       padding: 8px 12px;
       border: 1px solid #cbd5df;
       border-radius: 7px;
@@ -41,6 +43,12 @@
       color: inherit;
       font: inherit;
       cursor: pointer;
+    }
+
+    .back-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
     }
 
     .header img {
@@ -151,7 +159,7 @@
 <body>
   <main>
     <header class="header">
-      <button id="settings-back" class="back-button" type="button" data-i18n="settingsBack">Back</button>
+      <button class="back-button" type="button" data-i18n="settingsBack">Back</button>
       <img src="icons/icon-64.png" alt="" data-i18n-alt="iconAlt">
       <h1 id="page-title"><span data-i18n="extensionName">Image Compressor</span><span data-i18n="settingsTitle">Settings</span></h1>
     </header>
@@ -229,6 +237,10 @@
         </p>
       </div>
     </section>
+
+    <div class="back-actions">
+      <button class="back-button" type="button" data-i18n="settingsBack">Back</button>
+    </div>
   </main>
 
   <script src="../scripts/shared.js"></script>
