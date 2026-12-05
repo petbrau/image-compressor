@@ -21,24 +21,24 @@
     }
 
     main {
-      width: min(760px, calc(100% - 40px));
+      width: min(620px, calc(100% - 40px));
       margin: 0 auto;
-      padding: 28px 0 48px;
+      padding: 20px 0 32px;
     }
 
     .header {
       display: flex;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 28px;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
     .back-button {
       order: 1;
       margin-left: auto;
-      padding: 8px 12px;
+      padding: 7px 10px;
       border: 1px solid #cbd5df;
-      border-radius: 7px;
+      border-radius: 6px;
       background: #ffffff;
       color: inherit;
       font: inherit;
@@ -48,75 +48,80 @@
     .back-actions {
       display: flex;
       justify-content: flex-end;
-      margin-top: 20px;
+      margin-top: 14px;
     }
 
     .header img {
-      width: 56px;
-      height: 56px;
+      width: 48px;
+      height: 48px;
       object-fit: contain;
       flex: 0 0 auto;
     }
 
     .header h1 {
-      height: 56px;
+      height: 48px;
       margin: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      font-size: 24px;
-      line-height: 28px;
+      font-size: 19px;
+      line-height: 24px;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .header h1 span {
       display: block;
-      height: 28px;
-      line-height: 28px;
+      height: 24px;
+      line-height: 24px;
     }
 
     .panel {
       border: 1px solid #cbd5df;
-      border-radius: 12px;
+      border-radius: 10px;
       background: #ffffff;
       box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
       overflow: hidden;
     }
 
+    .panel + .panel { margin-top: 14px; }
+
     .panel-heading {
-      padding: 18px 22px 14px;
+      padding: 14px 16px 12px;
       border-bottom: 1px solid #e5e9ed;
     }
 
     .panel-heading h2 {
       margin: 0;
-      font-size: 16px;
+      font-size: 14px;
       line-height: 1.1;
       font-weight: 700;
     }
 
     .setting {
-      padding: 22px;
+      padding: 16px;
     }
 
     .setting-label {
       display: block;
       margin-bottom: 4px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
     }
 
     .setting-description {
-      margin: 0 0 18px;
+      margin: 0 0 12px;
       color: #667383;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.45;
     }
 
     .setting-description-last {
       margin-bottom: 0;
     }
+
+    .attachment-setting { margin-top: 18px; }
+    .preset-description { margin: 12px 0 0; }
 
     .slider-row {
       display: flex;
@@ -125,13 +130,13 @@
     }
 
     .preset-table { width: 100%; table-layout: fixed; border-spacing: 4px; }
-    .preset-table th { width: 92px; text-align: left; font-size: 13px; }
-    .preset-table input { width: 100%; min-width: 0; padding: 6px 2px; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+    .preset-table th { width: 92px; text-align: left; font-size: 12px; }
+    .preset-table input { width: 100%; min-width: 0; padding: 5px 2px; text-align: center; appearance: textfield; -moz-appearance: textfield; }
     .preset-table input::-webkit-inner-spin-button, .preset-table input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     @media (max-width: 480px) {
       .preset-table th { width: 65px; font-size: 11px; overflow-wrap: anywhere; }
       .preset-table input { font-size: 10px; padding-inline: 1px; }
-      .setting { padding: 16px; }
+      .setting { padding: 14px; }
     }
 
     input[type="range"] {
@@ -140,8 +145,8 @@
     }
 
     output {
-      min-width: 58px;
-      padding: 6px 10px;
+      min-width: 52px;
+      padding: 5px 8px;
       border: 1px solid #cbd5df;
       border-radius: 7px;
       background: #f8fafc;
@@ -182,7 +187,7 @@
           <output id="qVal" for="quality">60%</output>
         </div>
 
-        <div style="margin-top: 24px;">
+        <div class="attachment-setting">
           <label class="setting-label" for="compressImageAttachments">
             <input id="compressImageAttachments" type="checkbox">
             <span data-i18n="compressImageAttachmentsLabel">Compress image attachments</span>
@@ -194,7 +199,7 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="size-presets-heading" style="margin-top: 20px;">
+    <section class="panel" aria-labelledby="size-presets-heading">
       <div class="panel-heading">
         <h2 id="size-presets-heading" data-i18n="sizePresetsHeading">Image size presets (px)</h2>
       </div>
@@ -219,13 +224,13 @@
             </tr>
           </tbody>
         </table>
-        <p class="setting-description" data-i18n="sizePresetsDescription" style="margin: 16px 0 0;">
+        <p class="setting-description preset-description" data-i18n="sizePresetsDescription">
           These values appear as quick-select buttons when resizing an image. Width and height can be set separately; when the aspect ratio is locked, the other dimension adjusts automatically.
         </p>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="protection-heading" style="margin-top: 20px;">
+    <section class="panel" aria-labelledby="protection-heading">
       <div class="panel-heading">
         <h2 id="protection-heading" data-i18n="protectionHeading">Protection</h2>
       </div>
