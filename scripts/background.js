@@ -201,39 +201,91 @@ async function openSettingsTab(sourceTab) {
   await browser.tabs.update(settingsTab.id, { active: true });
 }
 
-browser.runtime.onMessage.addListener(async (message, sender) => {
+async function registerSettingsTab(settingsTabId, settingsWindowId) {
   await settingsTabsReady;
-  const settingsTabId = sender.tab?.id;
-  if (message?.type === 'registerSettingsTab' && Number.isInteger(settingsTabId)) {
-    if (!settingsTabs.has(settingsTabId)) {
-      settingsTabs.set(settingsTabId, {
-        settingsWindowId: sender.tab.windowId
+  if (!settingsTabs.has(settingsTabId)) {
+    settingsTabs.set(settingsTabId, { settingsWindowId });
+  }
+  await persistSettingsTabs();
+}
+
+async function returnFromSettings(settingsTabId, sourceTabId, sourceWindowId) {
+  await settingsTabsReady;
+  const registeredSource = settingsTabs.get(settingsTabId);
+  const tabId = Number.isInteger(registeredSource?.tabId)
+    ? registeredSource.tabId
+    : sourceTabId;
+  if (!Number.isInteger(tabId) || tabId < 0) return;
+  const windowId = Number.isInteger(registeredSource?.windowId)
+    ? registeredSource.windowId
+    : sourceWindowId;
+  settingsTabs.set(settingsTabId, {
+    tabId,
+    windowId,
+    settingsWindowId: registeredSource?.settingsWindowId
+  });
+
+  settingsTabsReturning.add(settingsTabId);
+  try {
+    if (Number.isInteger(windowId)) {
+      await browser.windows.update(windowId, { focused: true });
+    }
+    await browser.tabs.update(tabId, { active: true });
+    await browser.tabs.remove(settingsTabId);
+  } catch (error) {
+    settingsTabsReturning.delete(settingsTabId);
+    throw error;
+  }
+  settingsTabsReturning.delete(settingsTabId);
+  settingsTabs.delete(settingsTabId);
+  await persistSettingsTabs();
+}
+
+async function closeSettingsTab(settingsTabId) {
+  await settingsTabsReady;
+  settingsTabsReturning.add(settingsTabId);
+  try {
+    await browser.tabs.remove(settingsTabId);
+  } catch (error) {
+    settingsTabsReturning.delete(settingsTabId);
+    throw error;
+  }
+  settingsTabsReturning.delete(settingsTabId);
+  settingsTabs.delete(settingsTabId);
+  await persistSettingsTabs();
+}
+
+browser.runtime.onConnect.addListener(port => {
+  if (port.name !== 'image-compressor-settings-actions') return;
+
+  port.onMessage.addListener(message => {
+    const settingsTabId = port.sender?.tab?.id;
+    if (!Number.isInteger(settingsTabId)) return;
+
+    if (message?.type === 'registerSettingsTab') {
+      void registerSettingsTab(settingsTabId, port.sender.tab.windowId).catch(error => {
+        console.warn('Settings tab could not be registered:', error);
+      });
+      return;
+    }
+
+    if (message?.type === 'returnFromSettings') {
+      void returnFromSettings(
+        settingsTabId,
+        message.returnTabId,
+        message.returnWindowId
+      ).catch(error => {
+        console.warn('The previous tab could not be activated:', error);
+      });
+      return;
+    }
+
+    if (message?.type === 'closeSettingsTab') {
+      void closeSettingsTab(settingsTabId).catch(error => {
+        console.warn('Settings tab could not be closed:', error);
       });
     }
-    await persistSettingsTabs();
-    return;
-  }
-
-  if (message?.type === 'returnFromSettings' && Number.isInteger(settingsTabId)) {
-    const sourceTab = settingsTabs.get(settingsTabId);
-    if (!Number.isInteger(sourceTab?.tabId)) return false;
-
-    settingsTabsReturning.add(settingsTabId);
-    try {
-      if (Number.isInteger(sourceTab.windowId)) {
-        await browser.windows.update(sourceTab.windowId, { focused: true });
-      }
-      await browser.tabs.update(sourceTab.tabId, { active: true });
-      await browser.tabs.remove(settingsTabId);
-    } catch (error) {
-      settingsTabsReturning.delete(settingsTabId);
-      throw error;
-    }
-    settingsTabsReturning.delete(settingsTabId);
-    settingsTabs.delete(settingsTabId);
-    await persistSettingsTabs();
-    return true;
-  }
+  });
 });
 
 browser.tabs.onActivated.addListener(({ tabId }) => {
@@ -251,6 +303,8 @@ browser.windows.onFocusChanged.addListener(windowId => {
 
 browser.tabs.onRemoved.addListener(async tabId => {
   await settingsTabsReady;
+  settingsTabsReturning.delete(tabId);
+  settingsTabsClosing.delete(tabId);
   if (!settingsTabs.delete(tabId)) return;
   try {
     await persistSettingsTabs();

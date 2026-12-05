@@ -43,7 +43,7 @@ function createHarness({
   const menuClicked = createEvent();
   const tabActivated = createEvent();
   const tabRemoved = createEvent();
-  const runtimeMessage = createEvent();
+  const runtimeConnect = createEvent();
   const windowFocusChanged = createEvent();
   const installEvent = createEvent();
   const startupEvent = createEvent();
@@ -78,7 +78,7 @@ function createHarness({
       getURL: path => `moz-extension://test/${path}`,
       onInstalled: installEvent,
       onStartup: startupEvent,
-      onMessage: runtimeMessage
+      onConnect: runtimeConnect
     },
     windows: {
       WINDOW_ID_NONE: -1,
@@ -111,7 +111,10 @@ function createHarness({
         return { id: 99, windowId: 50 };
       },
       update: async (...args) => calls.updatedTabs.push(args),
-      remove: async tabId => calls.removedTabs.push(tabId),
+      remove: async tabId => {
+        calls.removedTabs.push(tabId);
+        await tabRemoved.listener?.(tabId);
+      },
       getCurrent: async () => ({ id: 99 }),
       onActivated: tabActivated,
       onRemoved: tabRemoved
@@ -134,6 +137,16 @@ function createHarness({
     console: { warn() {} }
   });
 
+  function sendSettingsAction(tabId, message) {
+    const portMessage = createEvent();
+    runtimeConnect.listener({
+      name: 'image-compressor-settings-actions',
+      sender: { tab: { id: tabId } },
+      onMessage: portMessage
+    });
+    portMessage.listener(message);
+  }
+
   return {
     calls,
     sessionStore,
@@ -141,7 +154,9 @@ function createHarness({
     onMenuClicked: menuClicked.listener,
     onTabActivated: tabActivated.listener,
     onWindowFocusChanged: windowFocusChanged.listener,
-    onRuntimeMessage: runtimeMessage.listener,
+    onTabRemoved: tabRemoved.listener,
+    onRuntimeConnect: runtimeConnect.listener,
+    sendSettingsAction,
     context
   };
 }
@@ -283,11 +298,11 @@ test('returning from settings focuses the source tab and closes settings', async
 
   await harness.onTabActivated({ tabId: 99 });
   assert.deepEqual(harness.calls.removedTabs, []);
-  const returned = await harness.onRuntimeMessage(
-    { type: 'returnFromSettings' },
-    { tab: { id: 99 } }
+  harness.sendSettingsAction(
+    99,
+    { type: 'returnFromSettings', returnTabId: 7, returnWindowId: 3 },
   );
-  assert.equal(returned, true);
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(harness.calls.focusedWindows[1][0], 3);
   assert.equal(harness.calls.focusedWindows[1][1].focused, true);
   assert.equal(harness.calls.updatedTabs[1][0], 7);

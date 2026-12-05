@@ -4,30 +4,31 @@ const compressImageAttachmentsInput = document.querySelector('#compressImageAtta
 const protectInput = document.querySelector('#protectOriginalImages');
 const backButtons = document.querySelectorAll('.back-button');
 
-browser.runtime.sendMessage({ type: 'registerSettingsTab' }).catch(error => {
-  console.warn('Settings tab could not be registered:', error);
-});
-
 const returnTabIdParam = new URLSearchParams(location.search).get('returnTabId');
 const returnTabId = returnTabIdParam === null ? NaN : Number(returnTabIdParam);
 const returnWindowIdParam = new URLSearchParams(location.search).get('returnWindowId');
 const returnWindowId = returnWindowIdParam === null ? NaN : Number(returnWindowIdParam);
+function sendSettingsAction(message) {
+  const port = browser.runtime.connect({ name: 'image-compressor-settings-actions' });
+  port.postMessage(message);
+}
+
+sendSettingsAction({ type: 'registerSettingsTab' });
+
 async function returnToPreviousTab() {
   try {
     if (Number.isInteger(returnTabId) && returnTabId >= 0) {
-      const returned = await browser.runtime.sendMessage({ type: 'returnFromSettings' });
-      if (returned === true) return;
-
-      if (Number.isInteger(returnWindowId) && returnWindowId >= 0) {
-        await browser.windows.update(returnWindowId, { focused: true });
-      }
-      await browser.tabs.update(returnTabId, { active: true });
+      sendSettingsAction({
+        type: 'returnFromSettings',
+        returnTabId,
+        returnWindowId
+      });
       return;
     }
 
     const currentTab = await browser.tabs.getCurrent();
     if (Number.isInteger(currentTab?.id)) {
-      await browser.tabs.remove(currentTab.id);
+      sendSettingsAction({ type: 'closeSettingsTab' });
     } else {
       window.history.back();
     }
