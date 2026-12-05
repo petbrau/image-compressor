@@ -1,4 +1,4 @@
-# Image Compressor
+# ![Image Compressor add-on icon](ui/icons/icon-96.png) Image Compressor
 
 Image Compressor helps reduce image data in Thunderbird messages while preserving inline images' displayed size during recompression. When you insert an image, it automatically adjusts the displayed dimensions to fit the editor and recomputes reduced images before sending. You can fine-tune image size with width and height sliders, quick-select presets, and an aspect-ratio lock, or restore an image to its native size.
 
