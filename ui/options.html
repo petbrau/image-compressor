@@ -114,6 +114,10 @@
       line-height: 1.5;
     }
 
+    .setting-description-last {
+      margin-bottom: 0;
+    }
+
     .slider-row {
       display: flex;
       align-items: center;
@@ -159,7 +163,6 @@
 <body>
   <main>
     <header class="header">
-      <button class="back-button" type="button" data-i18n="settingsBack">Back</button>
       <img src="icons/icon-64.png" alt="" data-i18n-alt="iconAlt">
       <h1 id="page-title"><span data-i18n="extensionName">Image Compressor</span><span data-i18n="settingsTitle">Settings</span></h1>
     </header>
@@ -184,7 +187,7 @@
             <input id="compressImageAttachments" type="checkbox">
             <span data-i18n="compressImageAttachmentsLabel">Compress image attachments</span>
           </label>
-          <p class="setting-description" data-i18n="compressImageAttachmentsDescription">
+          <p class="setting-description setting-description-last" data-i18n="compressImageAttachmentsDescription">
             Re-encode JPEG and PNG image attachments before sending. Replace a file only when smaller; dimensions stay the same, but metadata such as EXIF is removed.
           </p>
         </div>
@@ -232,7 +235,7 @@
           <input id="protectOriginalImages" type="checkbox" checked>
           <span data-i18n="protectOriginalImagesLabel">Protect original message images</span>
         </label>
-        <p class="setting-description" data-i18n="protectOriginalImagesDescription">
+        <p class="setting-description setting-description-last" data-i18n="protectOriginalImagesDescription">
           Prevent changes to the size and resolution of images already present in replies and forwarded messages.
         </p>
       </div>
