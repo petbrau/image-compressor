@@ -105,7 +105,7 @@ if (globalThis.__imageCompressorComposeLoaded) {
       }
     }
     .controls { display: grid; grid-template: 32px 24px 164px / 200px 48px 32px; }
-    input { margin: 0; accent-color: #2563a6; cursor: pointer; pointer-events: auto; }
+    input { margin: 0; accent-color: auto; cursor: pointer; pointer-events: auto; }
     .width { width: 100%; height: 32px; grid-area: 1 / 1 / 2 / 3; }
     .height { width: 32px; height: 188px; grid-area: 2 / 3 / 4 / 4; writing-mode: vertical-lr; direction: rtl; }
     button { padding: 0; border: 1px solid var(--button-border); background: var(--button-bg); color: var(--text-color); cursor: pointer; pointer-events: auto; }
