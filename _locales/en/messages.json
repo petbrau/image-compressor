@@ -8,7 +8,7 @@
   "qualityLabel": { "message": "JPEG compression quality" },
   "qualityDescription": { "message": "Controls image recomputation from the displayed size toward the original resolution before sending." },
   "compressImageAttachmentsLabel": { "message": "Compress image attachments" },
-  "compressImageAttachmentsDescription": { "message": "Re-encode JPEG and PNG image attachments before sending." },
+  "compressImageAttachmentsDescription": { "message": "Before sending, re-encode not only images embedded in the email but also JPEG and PNG attachments." },
   "sendProcessingWarningTitle": { "message": "Image optimization incomplete" },
   "sendProcessingWarningMessage": { "message": "The message is still being sent, but these image files were not optimized:" },
   "processingFileAttachments": { "message": "Attachments" },

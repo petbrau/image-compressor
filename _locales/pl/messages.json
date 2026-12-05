@@ -8,7 +8,7 @@
   "qualityLabel": { "message": "Jakość kompresji JPEG" },
   "qualityDescription": { "message": "Określa rozdzielczość obrazu przed wysłaniem, w zakresie od rozmiaru wyświetlanego do rozdzielczości oryginalnej." },
   "compressImageAttachmentsLabel": { "message": "Kompresuj załączniki graficzne" },
-  "compressImageAttachmentsDescription": { "message": "Ponownie koduje załączniki JPEG i PNG przed wysłaniem." },
+  "compressImageAttachmentsDescription": { "message": "Przed wysłaniem ponownie kodowane są nie tylko obrazy osadzone w wiadomości, lecz także załączniki JPEG i PNG." },
   "sendProcessingWarningTitle": { "message": "Optymalizacja obrazów nie została ukończona" },
   "sendProcessingWarningMessage": { "message": "Wiadomość zostanie wysłana. Te pliki graficzne nie zostały zoptymalizowane:" },
   "processingFileAttachments": { "message": "Załączniki" },

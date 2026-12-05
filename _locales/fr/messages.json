@@ -8,7 +8,7 @@
   "qualityLabel": { "message": "Qualité de compression JPEG" },
   "qualityDescription": { "message": "Contrôle le recalcul de l’image, de la taille affichée jusqu’à la résolution originale, avant l’envoi." },
   "compressImageAttachmentsLabel": { "message": "Compresser les images jointes" },
-  "compressImageAttachmentsDescription": { "message": "Réencode les pièces jointes JPEG et PNG avant l’envoi." },
+  "compressImageAttachmentsDescription": { "message": "Avant l’envoi, les images intégrées au courriel ainsi que les pièces jointes JPEG et PNG sont réencodées." },
   "sendProcessingWarningTitle": { "message": "Optimisation des images incomplète" },
   "sendProcessingWarningMessage": { "message": "Le message sera tout de même envoyé. Ces fichiers image n’ont pas été optimisés :" },
   "processingFileAttachments": { "message": "Pièces jointes" },

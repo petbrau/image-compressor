@@ -8,7 +8,7 @@
   "qualityLabel": { "message": "JPEG-Kompressionsqualität" },
   "qualityDescription": { "message": "Steuert vor dem Senden die Auflösung zwischen angezeigter Wunschgröße und Originalgröße." },
   "compressImageAttachmentsLabel": { "message": "Bildanhänge komprimieren" },
-  "compressImageAttachmentsDescription": { "message": "JPEG- und PNG-Bildanhänge vor dem Senden neu kodieren." },
+  "compressImageAttachmentsDescription": { "message": "Nicht nur die in der Mail integrierten Bilder, sondern auch JPEG- und PNG-Bilder im Anhang werden vor dem Senden neu kodiert." },
   "sendProcessingWarningTitle": { "message": "Bildoptimierung unvollständig" },
   "sendProcessingWarningMessage": { "message": "Die Nachricht wird trotzdem gesendet. Diese Bilddateien wurden nicht optimiert:" },
   "processingFileAttachments": { "message": "Anhänge" },

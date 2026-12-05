@@ -8,7 +8,7 @@
   "qualityLabel": { "message": "JPEG 圧縮品質" },
   "qualityDescription": { "message": "送信前に、表示サイズから元の解像度までの画像再計算を制御します。" },
   "compressImageAttachmentsLabel": { "message": "添付画像を圧縮" },
-  "compressImageAttachmentsDescription": { "message": "送信前に JPEG と PNG の添付画像を再エンコードします。" },
+  "compressImageAttachmentsDescription": { "message": "送信前に、メール本文に埋め込まれた画像だけでなく、JPEG と PNG の添付画像も再エンコードします。" },
   "sendProcessingWarningTitle": { "message": "画像の最適化が完了しませんでした" },
   "sendProcessingWarningMessage": { "message": "メッセージは送信されますが、次の画像ファイルは最適化されませんでした:" },
   "processingFileAttachments": { "message": "添付ファイル" },
