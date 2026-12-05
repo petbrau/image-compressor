@@ -6,11 +6,14 @@ const MENU_PARENT_ID = 'image-compressor-menu-parent-v1';
 const PROTECTION_MENU_ID = 'image-compressor-protection-v2';
 const SIZE_CONTROLS_MENU_ID = 'image-compressor-size-controls-v1';
 const NATIVE_SIZE_MENU_ID = 'image-compressor-native-size-v2';
+const SETTINGS_SEPARATOR_ID = 'image-compressor-settings-separator-v1';
+const SETTINGS_MENU_ID = 'image-compressor-settings-v1';
 const MENU_MESSAGE_TYPES = {
   [PROTECTION_MENU_ID]: 'toggleContextImageProtection',
   [SIZE_CONTROLS_MENU_ID]: 'showContextImageSizeControls',
   [NATIVE_SIZE_MENU_ID]: 'restoreContextImageNativeSize'
 };
+const settingsTabs = new Map();
 
 const contextMenusReady = (async () => {
   await browser.menus.removeAll();
@@ -42,6 +45,20 @@ const contextMenusReady = (async () => {
     parentId: MENU_PARENT_ID,
     contexts: ['image']
   });
+
+  await browser.menus.create({
+    id: SETTINGS_SEPARATOR_ID,
+    type: 'separator',
+    parentId: MENU_PARENT_ID,
+    contexts: ['image']
+  });
+
+  await browser.menus.create({
+    id: SETTINGS_MENU_ID,
+    title: browser.i18n.getMessage('openSettings'),
+    parentId: MENU_PARENT_ID,
+    contexts: ['image']
+  });
 })();
 
 async function hideAllMenus() {
@@ -49,7 +66,9 @@ async function hideAllMenus() {
     MENU_PARENT_ID,
     SIZE_CONTROLS_MENU_ID,
     PROTECTION_MENU_ID,
-    NATIVE_SIZE_MENU_ID
+    NATIVE_SIZE_MENU_ID,
+    SETTINGS_SEPARATOR_ID,
+    SETTINGS_MENU_ID
   ].map(id => browser.menus.update(id, { visible: false })));
   await browser.menus.refresh();
 }
@@ -84,15 +103,93 @@ browser.menus.onShown.addListener(async (info, tab) => {
       }
     });
     await browser.menus.update(NATIVE_SIZE_MENU_ID, { visible: true, enabled: shouldRestoreNativeSize });
+    await browser.menus.update(SETTINGS_SEPARATOR_ID, { visible: true });
+    await browser.menus.update(SETTINGS_MENU_ID, { visible: true });
     await browser.menus.refresh();
   } catch {
     await hideAllMenus();
   }
 });
 
+async function openSettingsTab(sourceTab) {
+  const settingsUrl = new URL(browser.runtime.getURL('ui/options.html'));
+  settingsUrl.searchParams.set('returnTabId', String(sourceTab.id));
+  if (Number.isInteger(sourceTab.windowId)) {
+    settingsUrl.searchParams.set('returnWindowId', String(sourceTab.windowId));
+  }
+  const settingsTab = await browser.tabs.create({
+    url: settingsUrl.href,
+    active: false
+  });
+  if (!Number.isInteger(settingsTab?.id)) {
+    throw new Error('The settings tab could not be identified.');
+  }
+
+  settingsTabs.set(settingsTab.id, {
+    tabId: sourceTab.id,
+    windowId: sourceTab.windowId
+  });
+  if (Number.isInteger(settingsTab.windowId)) {
+    await browser.windows.update(settingsTab.windowId, { focused: true });
+  }
+  await browser.tabs.update(settingsTab.id, { active: true });
+}
+
+browser.runtime.onMessage.addListener(async (message, sender) => {
+  const settingsTabId = sender.tab?.id;
+  if (message?.type === 'registerSettingsTab' && Number.isInteger(settingsTabId)) {
+    if (!settingsTabs.has(settingsTabId)) settingsTabs.set(settingsTabId, null);
+    return;
+  }
+
+  if (message?.type === 'returnFromSettings' && Number.isInteger(settingsTabId)) {
+    const sourceTab = settingsTabs.get(settingsTabId);
+    if (!sourceTab) return false;
+
+    settingsTabs.delete(settingsTabId);
+    try {
+      if (Number.isInteger(sourceTab.windowId)) {
+        await browser.windows.update(sourceTab.windowId, { focused: true });
+      }
+      await browser.tabs.update(sourceTab.tabId, { active: true });
+      await browser.tabs.remove(settingsTabId);
+    } catch (error) {
+      settingsTabs.set(settingsTabId, sourceTab);
+      throw error;
+    }
+    return true;
+  }
+});
+
+browser.tabs.onActivated.addListener(async ({ tabId }) => {
+  for (const settingsTabId of settingsTabs.keys()) {
+    if (settingsTabId === tabId) continue;
+
+    settingsTabs.delete(settingsTabId);
+    try {
+      await browser.tabs.remove(settingsTabId);
+    } catch (error) {
+      console.warn('Settings tab could not be closed:', error);
+    }
+  }
+});
+
+browser.tabs.onRemoved.addListener(tabId => {
+  settingsTabs.delete(tabId);
+});
+
 browser.menus.onClicked.addListener(async (info, tab) => {
   await contextMenusReady;
   if (!Number.isInteger(tab?.id)) return;
+
+  if (info.menuItemId === SETTINGS_MENU_ID) {
+    try {
+      await openSettingsTab(tab);
+    } catch (error) {
+      console.warn('Settings could not be opened:', error);
+    }
+    return;
+  }
 
   const messageType = MENU_MESSAGE_TYPES[info.menuItemId];
   if (!messageType) return;

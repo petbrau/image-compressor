@@ -33,6 +33,16 @@
       margin-bottom: 28px;
     }
 
+    .back-button {
+      padding: 8px 12px;
+      border: 1px solid #cbd5df;
+      border-radius: 7px;
+      background: #ffffff;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
     .header img {
       width: 56px;
       height: 56px;
@@ -134,12 +144,14 @@
       .panel-heading { border-color: #44464a; }
       .setting-description { color: #bdc1c6; }
       output { background: #35363a; border-color: #5f6368; }
+      .back-button { background: #35363a; border-color: #5f6368; }
     }
   </style>
 </head>
 <body>
   <main>
     <header class="header">
+      <button id="settings-back" class="back-button" type="button" data-i18n="settingsBack">Back</button>
       <img src="icons/icon-64.png" alt="" data-i18n-alt="iconAlt">
       <h1 id="page-title"><span data-i18n="extensionName">Image Compressor</span><span data-i18n="settingsTitle">Settings</span></h1>
     </header>

@@ -73,6 +73,7 @@ Right-click an image in a compose window to access:
 - **Compression protection** — protect or unprotect the selected image. Protected images are skipped during recomputation, and changes to their saved display dimensions are restored.
 - **Restore native size** — set the display dimensions to the image's original pixel dimensions. Available for unprotected images when either displayed dimension differs from the original by at least one pixel.
 - **Adjust size** — adjust the displayed width and height directly with sliders in the top-right corner of the editor, or select a configured pixel value using the adjacent buttons. The sliders initially range from 10% to 120% of the visible editor window's width and height, respectively, and expand when needed to accommodate the selected dimensions. The lock keeps the current aspect ratio by default; click it to adjust the dimensions independently. The undo button restores the size from when the controls were opened. Click outside the controls or press Escape to close them.
+- **Settings** — open the settings page below a separator. Use **Back** to return to the tab that opened it; the settings tab closes automatically when another tab is selected.
 
 The two size actions remain visible but are disabled for protected images. Restoring native size is also disabled when the image is already at its native size.
 

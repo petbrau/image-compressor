@@ -16,14 +16,35 @@ function createHarness({
   registerScripts,
   settings = { quality: 0.6 }
 } = {}) {
-  const calls = { messages: [], notifications: [], scriptInjections: 0 };
+  const calls = {
+    messages: [],
+    notifications: [],
+    scriptInjections: 0,
+    menuItems: [],
+    createdTabs: [],
+    updatedTabs: [],
+    focusedWindows: [],
+    removedTabs: []
+  };
   const beforeSend = {
     listener: null,
     addListener(listener) {
       this.listener = listener;
     }
   };
-  const event = { addListener() {} };
+  const createEvent = () => ({
+    listener: null,
+    addListener(listener) {
+      this.listener = listener;
+    }
+  });
+  const menuShown = createEvent();
+  const menuClicked = createEvent();
+  const tabActivated = createEvent();
+  const tabRemoved = createEvent();
+  const runtimeMessage = createEvent();
+  const installEvent = createEvent();
+  const startupEvent = createEvent();
   const browser = {
     compose: {
       onBeforeSend: beforeSend,
@@ -42,19 +63,23 @@ function createHarness({
     },
     menus: {
       removeAll: async () => {},
-      create: async () => {},
+      create: async item => calls.menuItems.push(item),
       update: async () => {},
       refresh: async () => {},
-      onShown: event,
-      onClicked: event
+      onShown: menuShown,
+      onClicked: menuClicked
     },
     notifications: {
       create: async (...args) => calls.notifications.push(args)
     },
     runtime: {
-      getURL: path => path,
-      onInstalled: event,
-      onStartup: event
+      getURL: path => `moz-extension://test/${path}`,
+      onInstalled: installEvent,
+      onStartup: startupEvent,
+      onMessage: runtimeMessage
+    },
+    windows: {
+      update: async (...args) => calls.focusedWindows.push(args)
     },
     scripting: {
       compose: { registerScripts: registerScripts ?? (async () => {}) },
@@ -68,12 +93,22 @@ function createHarness({
       sendMessage: async (tabId, message) => {
         calls.messages.push({ tabId, message });
         return messageResponse;
-      }
+      },
+      create: async tab => {
+        calls.createdTabs.push(tab);
+        return { id: 99, windowId: 50 };
+      },
+      update: async (...args) => calls.updatedTabs.push(args),
+      remove: async tabId => calls.removedTabs.push(tabId),
+      getCurrent: async () => ({ id: 99 }),
+      onActivated: tabActivated,
+      onRemoved: tabRemoved
     }
   };
 
   const context = runInNewContext(`${sharedSource}\n${backgroundSource}\nglobalThis.__beforeSend = sendPrepareSend;`, {
     browser,
+    URL,
     createImageBitmap: async () => attachmentBitmap,
     OffscreenCanvas: class {
       getContext() {
@@ -87,7 +122,14 @@ function createHarness({
     console: { warn() {} }
   });
 
-  return { calls, onBeforeSend: beforeSend.listener, context };
+  return {
+    calls,
+    onBeforeSend: beforeSend.listener,
+    onMenuClicked: menuClicked.listener,
+    onTabActivated: tabActivated.listener,
+    onRuntimeMessage: runtimeMessage.listener,
+    context
+  };
 }
 
 test('pre-send processes inline images once on the successful path', async () => {
@@ -195,4 +237,59 @@ test('script injection fallback still prepares the message only once', async () 
   assert.equal(harness.calls.scriptInjections, 1);
   assert.equal(harness.calls.messages.length, 1);
   assert.equal(result.cancel, false);
+});
+
+test('settings menu follows the size controls after a separator', async () => {
+  const harness = createHarness();
+  await new Promise(resolve => setImmediate(resolve));
+
+  const menuIds = harness.calls.menuItems.map(item => item.id);
+  const sizeIndex = menuIds.indexOf('image-compressor-size-controls-v1');
+  assert.equal(harness.calls.menuItems[sizeIndex + 1].type, 'separator');
+  assert.equal(menuIds[sizeIndex + 2], 'image-compressor-settings-v1');
+});
+
+test('returning from settings focuses the source tab and closes settings', async () => {
+  const harness = createHarness();
+  await harness.onMenuClicked(
+    { menuItemId: 'image-compressor-settings-v1' },
+    { id: 7, windowId: 3 }
+  );
+
+  assert.equal(harness.calls.createdTabs.length, 1);
+  const settingsUrl = new URL(harness.calls.createdTabs[0].url);
+  assert.equal(settingsUrl.searchParams.get('returnTabId'), '7');
+  assert.equal(settingsUrl.searchParams.get('returnWindowId'), '3');
+  assert.equal(harness.calls.createdTabs[0].active, false);
+  assert.equal(harness.calls.updatedTabs.length, 1);
+  assert.equal(harness.calls.updatedTabs[0][0], 99);
+  assert.equal(harness.calls.updatedTabs[0][1].active, true);
+  assert.equal(harness.calls.focusedWindows[0][0], 50);
+  assert.equal(harness.calls.focusedWindows[0][1].focused, true);
+
+  await harness.onTabActivated({ tabId: 99 });
+  assert.deepEqual(harness.calls.removedTabs, []);
+  const returned = await harness.onRuntimeMessage(
+    { type: 'returnFromSettings' },
+    { tab: { id: 99 } }
+  );
+  assert.equal(returned, true);
+  assert.equal(harness.calls.focusedWindows[1][0], 3);
+  assert.equal(harness.calls.focusedWindows[1][1].focused, true);
+  assert.equal(harness.calls.updatedTabs[1][0], 7);
+  assert.equal(harness.calls.updatedTabs[1][1].active, true);
+  assert.deepEqual(harness.calls.removedTabs, [99]);
+  await harness.onTabActivated({ tabId: 7 });
+  assert.deepEqual(harness.calls.removedTabs, [99]);
+});
+
+test('settings tab closes when a different tab is selected', async () => {
+  const harness = createHarness();
+  await harness.onMenuClicked(
+    { menuItemId: 'image-compressor-settings-v1' },
+    { id: 7, windowId: 3 }
+  );
+
+  await harness.onTabActivated({ tabId: 8 });
+  assert.deepEqual(harness.calls.removedTabs, [99]);
 });
