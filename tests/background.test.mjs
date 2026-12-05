@@ -14,6 +14,7 @@ function createHarness({
   attachmentBitmap = { width: 11000001, height: 10, close() {} },
   attachmentBlob = { size: 1000 },
   registerScripts,
+  sessionStore = new Map(),
   settings = { quality: 0.6 }
 } = {}) {
   const calls = {
@@ -43,6 +44,7 @@ function createHarness({
   const tabActivated = createEvent();
   const tabRemoved = createEvent();
   const runtimeMessage = createEvent();
+  const windowFocusChanged = createEvent();
   const installEvent = createEvent();
   const startupEvent = createEvent();
   const browser = {
@@ -79,7 +81,9 @@ function createHarness({
       onMessage: runtimeMessage
     },
     windows: {
-      update: async (...args) => calls.focusedWindows.push(args)
+      WINDOW_ID_NONE: -1,
+      update: async (...args) => calls.focusedWindows.push(args),
+      onFocusChanged: windowFocusChanged
     },
     scripting: {
       compose: { registerScripts: registerScripts ?? (async () => {}) },
@@ -87,7 +91,15 @@ function createHarness({
         calls.scriptInjections += 1;
       }
     },
-    storage: { local: { get: async () => settings } },
+    storage: {
+      local: { get: async () => settings },
+      session: {
+        get: async key => ({ [key]: sessionStore.get(key) }),
+        set: async values => {
+          for (const [key, value] of Object.entries(values)) sessionStore.set(key, value);
+        }
+      }
+    },
     tabs: {
       query: async () => [],
       sendMessage: async (tabId, message) => {
@@ -124,9 +136,11 @@ function createHarness({
 
   return {
     calls,
+    sessionStore,
     onBeforeSend: beforeSend.listener,
     onMenuClicked: menuClicked.listener,
     onTabActivated: tabActivated.listener,
+    onWindowFocusChanged: windowFocusChanged.listener,
     onRuntimeMessage: runtimeMessage.listener,
     context
   };
@@ -291,5 +305,30 @@ test('settings tab closes when a different tab is selected', async () => {
   );
 
   await harness.onTabActivated({ tabId: 8 });
+  assert.deepEqual(harness.calls.removedTabs, [99]);
+});
+
+test('settings tab tracking survives background page restart', async () => {
+  const sessionStore = new Map();
+  const firstBackground = createHarness({ sessionStore });
+  await firstBackground.onMenuClicked(
+    { menuItemId: 'image-compressor-settings-v1' },
+    { id: 7, windowId: 3 }
+  );
+
+  const restartedBackground = createHarness({ sessionStore });
+  await restartedBackground.onTabActivated({ tabId: 8 });
+
+  assert.deepEqual(restartedBackground.calls.removedTabs, [99]);
+});
+
+test('settings tab closes when focus moves to another window', async () => {
+  const harness = createHarness();
+  await harness.onMenuClicked(
+    { menuItemId: 'image-compressor-settings-v1' },
+    { id: 7, windowId: 3 }
+  );
+
+  await harness.onWindowFocusChanged(3);
   assert.deepEqual(harness.calls.removedTabs, [99]);
 });

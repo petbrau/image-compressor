@@ -14,6 +14,69 @@ const MENU_MESSAGE_TYPES = {
   [NATIVE_SIZE_MENU_ID]: 'restoreContextImageNativeSize'
 };
 const settingsTabs = new Map();
+const settingsTabsReturning = new Set();
+const settingsTabsClosing = new Set();
+const SETTINGS_TABS_STORAGE_KEY = 'settingsTabs';
+let settingsTabsWrites = Promise.resolve();
+const settingsTabsReady = browser.storage.session.get(SETTINGS_TABS_STORAGE_KEY).then(data => {
+  const savedTabs = data[SETTINGS_TABS_STORAGE_KEY];
+  if (!Array.isArray(savedTabs)) return;
+
+  for (const [tabId, sourceTab] of savedTabs) {
+    if (!Number.isInteger(tabId)) continue;
+    if (
+      sourceTab === null
+      || Number.isInteger(sourceTab?.tabId)
+      || Number.isInteger(sourceTab?.settingsWindowId)
+    ) {
+      settingsTabs.set(tabId, sourceTab);
+    }
+  }
+}).catch(error => {
+  console.warn('Settings tabs could not be restored:', error);
+});
+
+function persistSettingsTabs() {
+  settingsTabsWrites = settingsTabsWrites.catch(error => {
+    console.warn('Settings tab state could not be saved:', error);
+  }).then(() =>
+    browser.storage.session.set({
+      [SETTINGS_TABS_STORAGE_KEY]: [...settingsTabs]
+    })
+  );
+  return settingsTabsWrites;
+}
+
+async function closeSettingsTabs(shouldClose) {
+  await settingsTabsReady;
+  let changed = false;
+  for (const [settingsTabId, settingsTab] of settingsTabs) {
+    if (
+      !shouldClose(settingsTabId, settingsTab)
+      || settingsTabsReturning.has(settingsTabId)
+      || settingsTabsClosing.has(settingsTabId)
+    ) continue;
+
+    settingsTabsClosing.add(settingsTabId);
+    try {
+      await browser.tabs.remove(settingsTabId);
+      settingsTabs.delete(settingsTabId);
+      changed = true;
+    } catch (error) {
+      console.warn('Settings tab could not be closed:', error);
+    } finally {
+      settingsTabsClosing.delete(settingsTabId);
+    }
+  }
+
+  if (changed) {
+    try {
+      await persistSettingsTabs();
+    } catch (error) {
+      console.warn('Settings tab state could not be saved:', error);
+    }
+  }
+}
 
 const contextMenusReady = (async () => {
   await browser.menus.removeAll();
@@ -112,6 +175,7 @@ browser.menus.onShown.addListener(async (info, tab) => {
 });
 
 async function openSettingsTab(sourceTab) {
+  await settingsTabsReady;
   const settingsUrl = new URL(browser.runtime.getURL('ui/options.html'));
   settingsUrl.searchParams.set('returnTabId', String(sourceTab.id));
   if (Number.isInteger(sourceTab.windowId)) {
@@ -127,8 +191,10 @@ async function openSettingsTab(sourceTab) {
 
   settingsTabs.set(settingsTab.id, {
     tabId: sourceTab.id,
-    windowId: sourceTab.windowId
+    windowId: sourceTab.windowId,
+    settingsWindowId: settingsTab.windowId
   });
+  await persistSettingsTabs();
   if (Number.isInteger(settingsTab.windowId)) {
     await browser.windows.update(settingsTab.windowId, { focused: true });
   }
@@ -136,17 +202,23 @@ async function openSettingsTab(sourceTab) {
 }
 
 browser.runtime.onMessage.addListener(async (message, sender) => {
+  await settingsTabsReady;
   const settingsTabId = sender.tab?.id;
   if (message?.type === 'registerSettingsTab' && Number.isInteger(settingsTabId)) {
-    if (!settingsTabs.has(settingsTabId)) settingsTabs.set(settingsTabId, null);
+    if (!settingsTabs.has(settingsTabId)) {
+      settingsTabs.set(settingsTabId, {
+        settingsWindowId: sender.tab.windowId
+      });
+    }
+    await persistSettingsTabs();
     return;
   }
 
   if (message?.type === 'returnFromSettings' && Number.isInteger(settingsTabId)) {
     const sourceTab = settingsTabs.get(settingsTabId);
-    if (!sourceTab) return false;
+    if (!Number.isInteger(sourceTab?.tabId)) return false;
 
-    settingsTabs.delete(settingsTabId);
+    settingsTabsReturning.add(settingsTabId);
     try {
       if (Number.isInteger(sourceTab.windowId)) {
         await browser.windows.update(sourceTab.windowId, { focused: true });
@@ -154,28 +226,37 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
       await browser.tabs.update(sourceTab.tabId, { active: true });
       await browser.tabs.remove(settingsTabId);
     } catch (error) {
-      settingsTabs.set(settingsTabId, sourceTab);
+      settingsTabsReturning.delete(settingsTabId);
       throw error;
     }
+    settingsTabsReturning.delete(settingsTabId);
+    settingsTabs.delete(settingsTabId);
+    await persistSettingsTabs();
     return true;
   }
 });
 
-browser.tabs.onActivated.addListener(async ({ tabId }) => {
-  for (const settingsTabId of settingsTabs.keys()) {
-    if (settingsTabId === tabId) continue;
-
-    settingsTabs.delete(settingsTabId);
-    try {
-      await browser.tabs.remove(settingsTabId);
-    } catch (error) {
-      console.warn('Settings tab could not be closed:', error);
-    }
-  }
+browser.tabs.onActivated.addListener(({ tabId }) => {
+  return closeSettingsTabs(settingsTabId => settingsTabId !== tabId);
 });
 
-browser.tabs.onRemoved.addListener(tabId => {
-  settingsTabs.delete(tabId);
+browser.windows.onFocusChanged.addListener(windowId => {
+  if (windowId === browser.windows.WINDOW_ID_NONE) return;
+  return closeSettingsTabs((settingsTabId, settingsTab) =>
+    settingsTabId !== undefined
+    && Number.isInteger(settingsTab?.settingsWindowId)
+    && settingsTab.settingsWindowId !== windowId
+  );
+});
+
+browser.tabs.onRemoved.addListener(async tabId => {
+  await settingsTabsReady;
+  if (!settingsTabs.delete(tabId)) return;
+  try {
+    await persistSettingsTabs();
+  } catch (error) {
+    console.warn('Settings tab state could not be saved:', error);
+  }
 });
 
 browser.menus.onClicked.addListener(async (info, tab) => {
